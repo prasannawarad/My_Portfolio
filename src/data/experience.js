@@ -45,9 +45,9 @@ export const experience = [
     role: 'Software Engineer Intern — AI & Data Engineering',
     points: [
       'Automated the full candidate assessment lifecycle using n8n agentic workflows and Groq LLM; job description submission triggers role-specific question generation and candidate email delivery with no manual steps, collapsing a 5-stage hiring process to under 2 minutes end-to-end.',
-      'Designed 6 PostgreSQL schema migrations from scratch, normalizing candidates, assessments, AI scores, proctoring flags, and job requisitions into a structured schema powering real-time recruiter dashboard queries.',
-      'Orchestrated 4 AI services — DeepFace identity verification, Groq LLM MCQ scoring, Whisper transcription, and MediaPipe behavioral proctoring — into a 6-container Docker Compose pipeline with Ollama fallback nodes.',
-      'Built FastAPI, Flask, and Node.js/Express REST APIs with JWT auth linking a React/TypeScript dashboard to AI scoring services; standardized contracts across 4 microservices and cut integration overhead 20% through GitHub Actions CI/CD.',
+      'Designed 6 PostgreSQL schema migrations from scratch, normalizing candidates, assessments, AI scores, proctoring flags, and job requisitions into a structured schema powering recruiter verdict tracking and pipeline reporting.',
+      'Orchestrated 4 AI services — DeepFace identity verification, Groq LLM MCQ scoring, Whisper transcription, and MediaPipe behavioral proctoring — into a 6-container Docker Compose pipeline with no manual routing between stages.',
+      'Built FastAPI, Flask, and Node.js/Express REST APIs with JWT auth linking a React dashboard to AI scoring services; standardized contracts across 4 microservices, cut integration overhead 20%, and deployed via Docker Compose to a self-hosted VPS.',
     ],
     current: false,
     category: 'technical',
@@ -119,7 +119,7 @@ export const education = [
 export const impactMetrics = [
   { id: 'metric-1', label: 'Hiring Funnel', value: '<2m', text: 'Agentic AI screening lifecycle from JD to candidate delivery' },
   { id: 'metric-2', label: 'AI Pipeline', value: '4 / 6', text: 'AI services orchestrated across a 6-container Docker Compose system' },
-  { id: 'metric-3', label: 'Integration Overhead', value: '-20%', text: 'Standardized contracts across 4 AI microservices with CI/CD' },
+  { id: 'metric-3', label: 'Integration Overhead', value: '-20%', text: 'Standardized contracts across 4 AI microservices' },
   { id: 'metric-4', label: 'Reporting Latency', value: '-28%', text: 'Spark and Airflow partition pruning plus query caching' },
   { id: 'metric-5', label: 'Retail Footprint', value: '19K+', text: 'Store locations served by the retail analytics stack' },
   { id: 'metric-6', label: 'Data Quality', value: '2M+', text: 'Transaction records validated with Python and SQL anomaly detection' },

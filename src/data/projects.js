@@ -151,7 +151,7 @@ export const projects = [
     id: 'proj-12',
     title: 'Market_Research_Copilot',
     description:
-      'AI stock-research assistant built on Databricks. A serverless Spark pipeline ingests market bars and news, derives technical features with window functions (returns, MA5/MA20, 20-day volatility, volume z-score, drawdown, trend), joins news against price movement into a news_price_signals table, and embeds article chunks through a distributed pandas UDF. Output lands in partitioned Delta tables on Unity Catalog for analytics and is upserted into Lakebase Postgres (pgvector + HNSW) for low-latency serving. Two Databricks Apps sit on top: a Flask research console for humans, and a FastMCP server exposing 10 tools — 4 of them writes — so an Agent Bricks agent reaches exactly the same data a person does.',
+      'AI stock-research assistant built on Databricks. A serverless Spark pipeline ingests market bars and news, derives technical features with window functions (returns, MA5/MA20, 20-day volatility, volume z-score, drawdown, trend), joins news against price movement into a news_price_signals table, and embeds article chunks through a distributed pandas UDF. Output lands in partitioned Delta tables on Unity Catalog for analytics and is upserted into Lakebase Postgres (pgvector + HNSW) for low-latency serving. Two Databricks Apps sit on top: a Flask research console for humans, and an 11-tool FastMCP server (7 read, 4 write) so an Agent Bricks agent reaches exactly the same data a person does.',
     icon: 'query_stats',
     tags: ['Databricks', 'PySpark', 'Delta + Unity Catalog', 'Lakebase pgvector', 'MCP'],
     commit: '40b3a40',

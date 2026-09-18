@@ -14,6 +14,8 @@ export const stackColumns = [
       'FastMCP',
       'n8n',
       'Groq',
+      'Ollama',
+      'Whisper',
     ],
   },
   {
@@ -51,13 +53,13 @@ export const stackColumns = [
     id: 'stack-3',
     icon: 'visibility',
     title: 'Databases & Cloud',
-    items: ['PostgreSQL', 'pgvector', 'ChromaDB', 'Pinecone', 'Supabase', 'Snowflake', 'Databricks Lakebase', 'AWS (S3, Redshift, CloudWatch)'],
+    items: ['PostgreSQL', 'pgvector', 'ChromaDB', 'Pinecone', 'Supabase', 'Snowflake', 'Databricks Lakebase', 'AWS (S3, Lambda, RDS)'],
   },
   {
     id: 'stack-4',
     icon: 'database',
     title: 'Languages & Backend',
-    items: ['Python', 'SQL (Advanced)', 'TypeScript', 'R', 'Bash', 'FastAPI', 'Flask', 'Node.js', 'Express', 'Docker', 'GitHub Actions'],
+    items: ['Python', 'SQL (Advanced)', 'TypeScript', 'R', 'React', 'Bash', 'FastAPI', 'Flask', 'Node.js', 'Express', 'Docker', 'GitHub Actions'],
   },
   {
     id: 'stack-5',
