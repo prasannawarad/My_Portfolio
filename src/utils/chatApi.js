@@ -2,6 +2,14 @@
  * Worker chat API. Set `VITE_CHAT_API_URL` (no trailing slash required).
  */
 
+// Backstop only — the worker itself now bounds every provider it tries (first-byte +
+// idle-chunk timeouts) and always resolves with a real response or a clean error well
+// before this fires. This just guarantees the browser can't spin on the typing
+// indicator forever if the worker process or network hangs in some way that logic can't
+// see (e.g. host process death, a network partition).
+const REQUEST_TIMEOUT_MS = 45_000;
+const TIMEOUT_MESSAGE = 'The chat took too long to respond. Please try again.';
+
 function chatUrl() {
   const base = import.meta.env.VITE_CHAT_API_URL;
   if (!base || typeof base !== 'string') {
@@ -36,54 +44,67 @@ function parseSseBuffer(buffer) {
 
 export async function* streamChat(messages) {
   const url = chatUrl();
-  let res;
-  try {
-    res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages }),
-    });
-  } catch {
-    throw new Error('Could not reach the chat service');
-  }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-  if (!res.ok) {
-    let message = 'Something went wrong';
+  try {
+    let res;
     try {
-      const data = await res.json();
-      if (data && typeof data.error === 'string') message = data.error;
-    } catch {
-      /* keep default */
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages }),
+        signal: controller.signal,
+      });
+    } catch (err) {
+      throw err?.name === 'AbortError' ? new Error(TIMEOUT_MESSAGE) : new Error('Could not reach the chat service');
     }
-    const err = new Error(message);
-    err.status = res.status;
-    throw err;
-  }
 
-  if (!res.body) {
-    throw new Error('Empty response from chat service');
-  }
-
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = '';
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) {
-        const { textParts } = parseSseBuffer(`${buffer}\n`);
-        for (const t of textParts) yield t;
-        break;
+    if (!res.ok) {
+      let message = 'Something went wrong';
+      try {
+        const data = await res.json();
+        if (data && typeof data.error === 'string') message = data.error;
+      } catch {
+        /* keep default */
       }
-      buffer += decoder.decode(value, { stream: true });
-      const { rest, textParts, done: sseDone } = parseSseBuffer(buffer);
-      buffer = rest;
-      for (const t of textParts) yield t;
-      if (sseDone) break;
+      const err = new Error(message);
+      err.status = res.status;
+      throw err;
+    }
+
+    if (!res.body) {
+      throw new Error('Empty response from chat service');
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    try {
+      while (true) {
+        let done, value;
+        try {
+          ({ done, value } = await reader.read());
+        } catch (err) {
+          throw err?.name === 'AbortError' ? new Error(TIMEOUT_MESSAGE) : err;
+        }
+        if (done) {
+          const { textParts } = parseSseBuffer(`${buffer}\n`);
+          for (const t of textParts) yield t;
+          break;
+        }
+        buffer += decoder.decode(value, { stream: true });
+        const { rest, textParts, done: sseDone } = parseSseBuffer(buffer);
+        buffer = rest;
+        for (const t of textParts) yield t;
+        if (sseDone) break;
+      }
+    } finally {
+      reader.releaseLock();
     }
   } finally {
-    reader.releaseLock();
+    clearTimeout(timeout);
   }
 }
 

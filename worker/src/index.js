@@ -102,9 +102,9 @@ GPA: 3.80/4.0
 Role: Software Engineer Intern, AI & Data Engineering
 Office / location: Reston, VA
   • Automated the full candidate assessment lifecycle using n8n agentic workflows and Groq LLM; job description submission triggers role-specific question generation and candidate email delivery with no manual steps, collapsing a 5-stage hiring process to under 2 minutes end-to-end.
-  • Designed 6 PostgreSQL schema migrations from scratch, normalizing candidates, assessments, AI scores, and proctoring flags into a schema powering real-time recruiter dashboards.
-  • Orchestrated 4 AI services into a 6-container Docker Compose pipeline with Ollama fallback: DeepFace identity verification, Groq MCQ scoring, Whisper transcription, and MediaPipe proctoring.
-  • Built FastAPI, Flask, and Node.js/Express REST APIs with JWT auth linking the React dashboard to AI scoring services, standardizing contracts across 4 microservices and cutting integration overhead 20%.
+  • Designed 6 PostgreSQL schema migrations from scratch, normalizing candidates, assessments, AI scores, proctoring flags, and job requisitions into a schema powering recruiter verdict tracking and pipeline reporting.
+  • Orchestrated 4 AI services into a 6-container Docker Compose pipeline with no manual routing between stages: DeepFace identity verification, Groq MCQ scoring, Whisper transcription, and MediaPipe proctoring.
+  • Built FastAPI, Flask, and Node.js/Express REST APIs with JWT auth linking the React dashboard to AI scoring services, standardizing contracts across 4 microservices, cutting integration overhead 20%, and deploying via Docker Compose to a self-hosted VPS.
 
 2025-01 — 2025-10 — The University of Texas at Dallas
 Role: Student Services & Operations Manager
@@ -126,7 +126,7 @@ Office / location: Noida, India
 Selected impact metrics:
   • Hiring Funnel: <2m — Agentic AI screening lifecycle from JD to candidate delivery
   • AI Pipeline: 4 / 6 — AI services orchestrated across a 6-container Docker Compose system
-  • Integration Overhead: −20% — Standardized contracts across 4 AI microservices with CI/CD
+  • Integration Overhead: −20% — Standardized contracts across 4 AI microservices
   • Reporting Latency: −28% — Spark and Airflow partition pruning plus query caching
   • Retail Footprint: 19K+ — Store locations served by the retail analytics stack
   • Data Quality: 2M+ — Transaction records validated with Python and SQL anomaly detection
@@ -153,7 +153,7 @@ Instacart_Customer_Behavior — Processed 3M+ grocery transactions through optim
 
 CardioRisk — Predictive health analytics pipeline in R benchmarking 5 classifiers on 319K+ CDC health records. Naive Bayes led at 91% accuracy and 0.81 AUC; a Decision Tree at 0.50 AUC was majority-class prediction rather than signal. Random Forest ranked BMI, age category, sleep duration, and general health as the strongest predictors across 17 clinical attributes. Tags: R, Statistical Modeling, ML Pipeline. Code: https://github.com/prasannawarad/CardioRisk
 
-Market_Research_Copilot — AI stock-research assistant built on Databricks. A serverless Spark pipeline ingests market bars and news, derives technical features with window functions (returns, MA5/MA20, 20-day volatility, volume z-score, drawdown, trend), joins news against price movement into a news_price_signals table, and embeds article chunks through a distributed pandas UDF. Output lands in partitioned Delta tables on Unity Catalog for analytics and is upserted into Lakebase Postgres (pgvector + HNSW) for serving. Two Databricks Apps sit on top: a Flask research console for humans, and a FastMCP server exposing 10 tools — 4 of them writes — so an Agent Bricks agent reaches the same data a person does. Tags: Databricks, PySpark, Delta + Unity Catalog, Lakebase pgvector, MCP. Code: https://github.com/prasannawarad/market-research-copilot
+Market_Research_Copilot — AI stock-research assistant built on Databricks. A serverless Spark pipeline ingests market bars and news, derives technical features with window functions (returns, MA5/MA20, 20-day volatility, volume z-score, drawdown, trend), joins news against price movement into a news_price_signals table, and embeds article chunks through a distributed pandas UDF. Output lands in partitioned Delta tables on Unity Catalog for analytics and is upserted into Lakebase Postgres (pgvector + HNSW) for serving. Two Databricks Apps sit on top: a Flask research console for humans, and an 11-tool FastMCP server (7 read, 4 write) so an Agent Bricks agent reaches the same data a person does. Tags: Databricks, PySpark, Delta + Unity Catalog, Lakebase pgvector, MCP. Code: https://github.com/prasannawarad/market-research-copilot
 
 Weather_Intelligence_Retrieval — Databricks App that turns free-text National Weather Service alerts and forecasts into a searchable semantic corpus. Harvests narrative weather text, normalizes it into weather_documents on Lakebase Postgres, chunks at 800 characters with 100-character overlap, embeds with sentence-transformers/all-MiniLM-L6-v2 (384-dim), and stores vectors in pgvector for cosine-similarity retrieval behind a Flask REST API and web UI. NWS was chosen because it needs no API key and its narrative alert text is genuinely unstructured, making it a fair test of retrieval rather than keyword lookup. Tags: Databricks, Lakebase, pgvector, Sentence Transformers, Flask. Code: https://github.com/prasannawarad/weather-intelligence-retrieval-service
 
@@ -163,10 +163,10 @@ Lakebase_Support_Desk — Internal ticketing app on Databricks Apps with every r
 
 ## Tech Stack
 Data Engineering: ETL/ELT, Apache Spark, PySpark, Airflow, Databricks, Delta Lake / Unity Catalog, Lakehouse Architecture, Data Modeling, Query Optimization, Data Quality Validation
-LLM & Agentic AI: RAG, Hybrid Search (BM25 + Vector), Reciprocal Rank Fusion, MMR Retrieval, RAGAS Evaluation, LangChain, MCP (Model Context Protocol), FastMCP, n8n, Groq
+LLM & Agentic AI: RAG, Hybrid Search (BM25 + Vector), Reciprocal Rank Fusion, MMR Retrieval, RAGAS Evaluation, LangChain, MCP (Model Context Protocol), FastMCP, n8n, Groq, Ollama, Whisper
 ML & Statistics: scikit-learn, PyTorch, Pandas, NumPy, Classification, Model Evaluation (F1, ROC-AUC), DeepFace, MediaPipe
-Databases & Cloud: PostgreSQL, pgvector, ChromaDB, Pinecone, Supabase, Snowflake, Databricks Lakebase, AWS (S3, Redshift, CloudWatch)
-Languages & Backend: Python, SQL (Advanced), TypeScript, R, Bash, FastAPI, Flask, Node.js, Express, Docker, GitHub Actions
+Databases & Cloud: PostgreSQL, pgvector, ChromaDB, Pinecone, Supabase, Snowflake, Databricks Lakebase, AWS (S3, Lambda, RDS)
+Languages & Backend: Python, SQL (Advanced), TypeScript, R, React, Bash, FastAPI, Flask, Node.js, Express, Docker, GitHub Actions
 
 ## Certifications
 DataExpert.io Academy: The Rise of the AI Data Engineer — one-week intensive bootcamp run by DataExpert.io Academy (Zachary Wilson), issued Aug 2026, credential DE-2026-0807. Attended all three live sessions, completed all three assignments, and delivered the capstone, covering Databricks, Lakehouse architecture, data engineering, and generative AI.
@@ -205,7 +205,9 @@ I completed DataExpert.io Academy's one-week intensive bootcamp "The Rise of the
 `;
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODEL = 'llama-3.3-70b-versatile';
+// Groq deprecated llama-3.3-70b-versatile from its catalog (confirmed via /v1/models —
+// it 404s on every call). gpt-oss-120b is the closest current match in size/quality.
+const MODEL = 'openai/gpt-oss-120b';
 const DEFAULT_GEMINI_MODEL = 'gemini-3.6-flash';
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const MAX_CONTENT = 500;
@@ -215,6 +217,12 @@ const MAX_REQUEST_CHARS = 16_000;
 const RATE_WINDOW_MS = 60_000;
 const RATE_CLEANUP_MS = 60_000;
 const UPSTREAM_TIMEOUT_MS = 15_000;
+// Once a provider accepts the connection its body can still stall indefinitely (seen live
+// with the Gemini Interactions API: 200 OK, then zero bytes for 40+ seconds) — a plain
+// `AbortController` timeout only guards the fetch() promise, not the stream that follows.
+// Bound how long a *stalled* stream is allowed to sit idle between chunks once it has
+// started, separately from the time we're willing to wait for the very first byte.
+const IDLE_CHUNK_TIMEOUT_MS = 20_000;
 
 /** @type {Map<string, { count: number; resetAt: number }>} */
 const rateState = new Map();
@@ -325,6 +333,50 @@ function geminiToOpenAiStream() {
     },
     flush(controller) {
       controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+    },
+  });
+}
+
+/** Races a stream read against a timeout so a stalled upstream can't hang the caller. */
+function readWithTimeout(reader, timeoutMs) {
+  let timer;
+  const timedOut = new Promise((resolve) => {
+    timer = setTimeout(() => resolve({ timedOut: true }), timeoutMs);
+  });
+  return Promise.race([reader.read(), timedOut]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Reads just far enough from `source` to confirm it is actually producing output before
+ * handing a Response to the client. A 200 whose body never emits anything leaves the
+ * browser's typing indicator spinning forever with no way to fail over to the next
+ * provider, so we only commit once the first byte has landed within `firstByteMs`. From
+ * there an ongoing `idleMs` watchdog guards against the same provider stalling mid-reply —
+ * if that fires we just close the stream with what arrived rather than hanging again.
+ * Returns a ReadableStream ready to serve, or null if `source` never produced anything.
+ */
+async function bridgeStream(source, abort, firstByteMs, idleMs) {
+  const reader = source.getReader();
+  const first = await readWithTimeout(reader, firstByteMs);
+  if (first.timedOut || first.done || !first.value) {
+    abort();
+    reader.cancel().catch(() => {});
+    return null;
+  }
+  return new ReadableStream({
+    async start(controller) {
+      controller.enqueue(first.value);
+      while (true) {
+        const next = await readWithTimeout(reader, idleMs);
+        if (next.timedOut) abort();
+        if (next.timedOut || next.done || !next.value) break;
+        controller.enqueue(next.value);
+      }
+      controller.close();
+    },
+    cancel() {
+      abort();
+      reader.cancel().catch(() => {});
     },
   });
 }
@@ -475,9 +527,15 @@ export default {
       }
 
       if (gemRes?.ok && gemRes.body) {
-        return sse(gemRes.body, geminiToOpenAiStream());
-      }
-      if (gemRes) {
+        const bridged = await bridgeStream(
+          gemRes.body.pipeThrough(geminiToOpenAiStream()),
+          () => gemController.abort(),
+          UPSTREAM_TIMEOUT_MS,
+          IDLE_CHUNK_TIMEOUT_MS,
+        );
+        if (bridged) return sse(bridged);
+        console.error('Gemini stream produced no output before deadline — falling back to Groq');
+      } else if (gemRes) {
         lastStatus = gemRes.status;
         const detail = await gemRes.text().catch(() => '');
         console.error('Gemini unavailable', gemRes.status, detail.slice(0, 400));
@@ -500,7 +558,13 @@ export default {
           body: JSON.stringify({
             model: MODEL,
             messages,
-            max_tokens: 400,
+            // gpt-oss-120b is a reasoning model — its "analysis" tokens draw from the
+            // same completion budget as the visible answer. At the old max_tokens: 400
+            // (sized for the non-reasoning Llama model this replaced), reasoning alone
+            // exhausted the budget on every call and finish_reason came back "length"
+            // with zero answer content. reasoning_effort keeps that phase short instead.
+            max_completion_tokens: 700,
+            reasoning_effort: 'low',
             temperature: 0.65,
             stream: true,
             stop: ['\nUser:', '\nVisitor:', '\nPrasanna AI:'],
@@ -514,9 +578,15 @@ export default {
       }
 
       if (groqRes?.ok && groqRes.body) {
-        return sse(groqRes.body);
-      }
-      if (groqRes) {
+        const bridged = await bridgeStream(
+          groqRes.body,
+          () => controller.abort(),
+          UPSTREAM_TIMEOUT_MS,
+          IDLE_CHUNK_TIMEOUT_MS,
+        );
+        if (bridged) return sse(bridged);
+        console.error('Groq stream produced no output before deadline');
+      } else if (groqRes) {
         lastStatus = groqRes.status;
         console.error('Groq unavailable', groqRes.status);
       } else {
