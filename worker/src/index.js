@@ -223,6 +223,7 @@ const UPSTREAM_TIMEOUT_MS = 15_000;
 // Bound how long a *stalled* stream is allowed to sit idle between chunks once it has
 // started, separately from the time we're willing to wait for the very first byte.
 const IDLE_CHUNK_TIMEOUT_MS = 20_000;
+const HEALTH_CHECK_TIMEOUT_MS = 10_000;
 
 /** @type {Map<string, { count: number; resetAt: number }>} */
 const rateState = new Map();
@@ -400,6 +401,97 @@ async function callGemini(env, systemText, userText, signal) {
     }),
     signal,
   });
+}
+
+/**
+ * Cron-triggered checks, separate from the real chat path. Each uses a throwaway one-word
+ * prompt instead of SYSTEM_PROMPT/CURRENT_PORTFOLIO_CONTEXT — reusing those would spend real
+ * visitor quota on every tick. Confirms a provider both accepts the request AND actually
+ * streams bytes back within the deadline, since a 200 with a stalled body (not a thrown error)
+ * is the exact failure mode this guards against — see chat-hang-cloudflare-worker-2026-09.
+ */
+async function checkGemini(env) {
+  if (!env.GEMINI_API_KEY) return { skipped: true };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), HEALTH_CHECK_TIMEOUT_MS);
+  try {
+    const res = await callGemini(env, 'You are a health check. Reply with one word.', 'ping', controller.signal);
+    if (!res.ok || !res.body) return { ok: false, status: res.status };
+    const bridged = await bridgeStream(
+      res.body,
+      () => controller.abort(),
+      HEALTH_CHECK_TIMEOUT_MS,
+      HEALTH_CHECK_TIMEOUT_MS,
+    );
+    if (!bridged) return { ok: false, reason: 'stalled — no bytes before deadline' };
+    bridged.cancel().catch(() => {});
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, reason: String(err) };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function checkGroq(env) {
+  if (!env.GROQ_API_KEY) return { skipped: true };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), HEALTH_CHECK_TIMEOUT_MS);
+  try {
+    const res = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.GROQ_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          { role: 'system', content: 'You are a health check.' },
+          { role: 'user', content: 'ping' },
+        ],
+        max_completion_tokens: 10,
+        reasoning_effort: 'low',
+        stream: true,
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok || !res.body) return { ok: false, status: res.status };
+    const bridged = await bridgeStream(
+      res.body,
+      () => controller.abort(),
+      HEALTH_CHECK_TIMEOUT_MS,
+      HEALTH_CHECK_TIMEOUT_MS,
+    );
+    if (!bridged) return { ok: false, reason: 'stalled — no bytes before deadline' };
+    bridged.cancel().catch(() => {});
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, reason: String(err) };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function runHealthCheck(env) {
+  const [gemini, groq] = await Promise.all([checkGemini(env), checkGroq(env)]);
+
+  const describe = (name, result) => {
+    if (result.skipped) return `${name}: not configured`;
+    if (result.ok) return `${name}: ok`;
+    return `${name}: FAILED (${result.status ?? result.reason ?? 'unknown'})`;
+  };
+  console.log(`[health-check] ${describe('gemini', gemini)} | ${describe('groq', groq)}`);
+
+  const geminiDown = !gemini.skipped && !gemini.ok;
+  const groqDown = !groq.skipped && !groq.ok;
+  const unconfigured = gemini.skipped && groq.skipped;
+
+  if (unconfigured || (geminiDown && groqDown)) {
+    console.error('[health-check] ALERT: chat is fully down — both providers unavailable or unconfigured');
+  } else if (geminiDown || groqDown) {
+    console.warn('[health-check] degraded: one provider is down, fallback chain is covering it for now');
+  }
 }
 
 function rateLimit(ip, now) {
@@ -599,5 +691,9 @@ export default {
       return jsonError(origin, 429, "I'm getting a lot of questions right now — give me a few seconds and ask again.");
     }
     return jsonError(origin, 502, 'AI service temporarily unavailable');
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runHealthCheck(env));
   },
 };
