@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { sendChat, streamChat } from '../utils/chatApi';
 
 const MAX_MESSAGES = 50;
 /** Worker accepts a compact user-only conversation to prevent client role injection. */
 const MAX_API_MESSAGES = 12;
 const MAX_API_MESSAGE_CONTENT = 500;
+const FRIENDLY_ERROR = "Agent unavailable right now — please try again in a moment.";
 
 function trimMessageContent(content) {
   return content.length > MAX_API_MESSAGE_CONTENT
@@ -19,19 +20,10 @@ function newId() {
 export function useChat() {
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const friendlyError = "Couldn't reach Prasanna AI right now. Please try again in a moment.";
   const streamRafRef = useRef(null);
-
-  useEffect(() => {
-    if (!error) return undefined;
-    const t = window.setTimeout(() => setError(null), 5000);
-    return () => window.clearTimeout(t);
-  }, [error]);
 
   const clearChat = useCallback(() => {
     setMessages([]);
-    setError(null);
     setIsLoading(false);
   }, []);
 
@@ -39,8 +31,6 @@ export function useChat() {
     async (text) => {
       const trimmed = (text ?? '').trim();
       if (!trimmed || isLoading) return;
-
-      setError(null);
 
       const userMsg = {
         id: newId(),
@@ -87,40 +77,27 @@ export function useChat() {
         if (pending) flush();
         if (!gotAny || !acc.trim()) throw new Error('Empty response');
       } catch (streamErr) {
+        const showError = (text) =>
+          setMessages((prev) =>
+            prev.map((m) => (m.id === asstId ? { ...m, content: text, isError: true } : m)),
+          );
+
         // A 4xx is a verdict, not a blip: retrying burns another rate-limit slot and
         // fails identically. Surface the server's own wording instead of the generic
-        // "couldn't reach" copy, which read as an outage when it was really a cooldown.
+        // "unavailable" copy, which would read as an outage when it was really a cooldown.
         if (streamErr?.status && streamErr.status >= 400 && streamErr.status < 500) {
-          setError(streamErr.message || friendlyError);
-          setMessages((prev) => {
-            const last = prev[prev.length - 1];
-            if (last?.id === asstId && !last.content) return prev.slice(0, -1);
-            return prev;
-          });
+          showError(streamErr.message || FRIENDLY_ERROR);
           return;
         }
         try {
           const full = await sendChat(apiMessages);
           if (full && full.trim()) {
-            setError(null);
-            setMessages((prev) =>
-              prev.map((m) => (m.id === asstId ? { ...m, content: full } : m)),
-            );
+            setMessages((prev) => prev.map((m) => (m.id === asstId ? { ...m, content: full } : m)));
           } else {
-            setError(friendlyError);
-            setMessages((prev) => {
-              const last = prev[prev.length - 1];
-              if (last?.id === asstId && !last.content) return prev.slice(0, -1);
-              return prev;
-            });
+            showError(FRIENDLY_ERROR);
           }
         } catch {
-          setError(friendlyError);
-          setMessages((prev) => {
-            const last = prev[prev.length - 1];
-            if (last?.id === asstId && !last.content) return prev.slice(0, -1);
-            return prev;
-          });
+          showError(FRIENDLY_ERROR);
         }
       } finally {
         if (streamRafRef.current) {
@@ -136,7 +113,6 @@ export function useChat() {
   return {
     messages,
     isLoading,
-    error,
     sendMessage,
     clearChat,
   };

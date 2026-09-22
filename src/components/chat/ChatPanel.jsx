@@ -6,7 +6,7 @@ import ChatInput from './ChatInput';
 import QuickActions from './QuickActions';
 
 function ChatPanel({ open, onClose }) {
-  const { messages, isLoading, error, sendMessage } = useChat();
+  const { messages, isLoading, sendMessage } = useChat();
   const isWaitingForResponse = isLoading;
   const panelRef = useRef(null);
   const endRef = useRef(null);
@@ -109,7 +109,6 @@ function ChatPanel({ open, onClose }) {
       aria-hidden={!open ? 'true' : undefined}
       inert={open ? undefined : ''}
       aria-labelledby="chat-panel-title"
-      aria-describedby="chat-panel-subtitle"
       className={`relative z-[1] flex w-[360px] max-w-[min(360px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-surface-accent bg-code-bg shadow-[0_8px_32px_rgba(0,0,0,0.4)] will-change-transform transition-[opacity,transform] duration-[250ms] ease-out
         h-[520px] max-h-[75dvh]
         max-md:fixed max-md:inset-0 max-md:z-[10000] max-md:h-full max-md:max-h-none max-md:w-full max-md:max-w-none max-md:rounded-none ${
@@ -120,9 +119,6 @@ function ChatPanel({ open, onClose }) {
         <div>
           <p id="chat-panel-title" className="font-mono text-xs font-bold uppercase tracking-wide text-primary">
             Prasanna AI
-          </p>
-          <p id="chat-panel-subtitle" className="text-[11px] text-text-muted">
-            Grounded answers about my work, projects, and interests
           </p>
         </div>
         <button
@@ -144,12 +140,6 @@ function ChatPanel({ open, onClose }) {
         </button>
       </header>
 
-      {error ? (
-        <div className="shrink-0 border-b border-orange-500/30 bg-orange-500/10 px-3 py-2 text-xs text-orange-200">
-          {error}
-        </div>
-      ) : null}
-
       <div
         ref={logRef}
         role="log"
@@ -159,15 +149,7 @@ function ChatPanel({ open, onClose }) {
       >
         {messages.length === 0 ? (
           <div className="px-3">
-            <div className="rounded-lg border border-surface-accent bg-surface-dark px-3 py-2">
-              <p className="font-mono text-xs font-bold text-primary">&gt; prasanna_ai --ready</p>
-              <p className="mt-1 text-sm leading-snug text-text-main">
-                Ask about Prasanna&apos;s experience, projects, stack, or how to reach him.
-              </p>
-            </div>
-            <p className="mb-2 mt-3 font-mono text-[11px] uppercase tracking-wide text-text-muted">
-              Try one of these
-            </p>
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-text-muted">Try one of these</p>
             <QuickActions onPick={sendMessage} visible />
           </div>
         ) : null}
@@ -177,6 +159,7 @@ function ChatPanel({ open, onClose }) {
             role={m.role}
             content={m.content}
             isLoading={isWaitingForResponse && m.role === 'assistant' && i === lastIdx}
+            isError={Boolean(m.isError)}
           />
         ))}
         <div ref={endRef} />

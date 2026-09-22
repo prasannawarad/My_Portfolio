@@ -22,7 +22,7 @@ function LoadingDots() {
   );
 }
 
-function ChatMessage({ role, content, isLoading = false }) {
+function ChatMessage({ role, content, isLoading = false, isError = false }) {
   const isUser = role === 'user';
 
   if (isUser) {
@@ -42,13 +42,18 @@ function ChatMessage({ role, content, isLoading = false }) {
     <div className="animate-chat-message flex gap-2 justify-start">
       <BotIcon />
       <div
-        className="chat-bubble chat-bubble--assistant max-w-[85%] rounded-2xl rounded-bl-md border border-surface-accent bg-surface-dark px-3 py-2 text-sm text-text-main"
+        className={`chat-bubble chat-bubble--assistant max-w-[85%] rounded-2xl rounded-bl-md border px-3 py-2 text-sm ${
+          isError ? 'border-orange-500/30 bg-orange-500/10 text-orange-200' : 'border-surface-accent bg-surface-dark text-text-main'
+        }`}
         role="article"
       >
         {isLoading && !content ? (
           <LoadingDots />
         ) : (
-          <p className="whitespace-pre-wrap break-words leading-relaxed">{stripMarkdown(content)}</p>
+          <p className="whitespace-pre-wrap break-words leading-relaxed">
+            {isError ? '⚠ ' : ''}
+            {stripMarkdown(content)}
+          </p>
         )}
       </div>
     </div>
@@ -59,6 +64,7 @@ ChatMessage.propTypes = {
   role: PropTypes.oneOf(['user', 'assistant']).isRequired,
   content: PropTypes.string.isRequired,
   isLoading: PropTypes.bool,
+  isError: PropTypes.bool,
 };
 
 export default ChatMessage;
