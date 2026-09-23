@@ -10,6 +10,8 @@
 const REQUEST_TIMEOUT_MS = 45_000;
 const TIMEOUT_MESSAGE = 'The chat took too long to respond. Please try again.';
 
+const asTimeout = (err, fallback) => (err?.name === 'AbortError' ? new Error(TIMEOUT_MESSAGE) : fallback);
+
 function chatUrl() {
   const base = import.meta.env.VITE_CHAT_API_URL;
   if (!base || typeof base !== 'string') {
@@ -57,7 +59,7 @@ export async function* streamChat(messages) {
         signal: controller.signal,
       });
     } catch (err) {
-      throw err?.name === 'AbortError' ? new Error(TIMEOUT_MESSAGE) : new Error('Could not reach the chat service');
+      throw asTimeout(err, new Error('Could not reach the chat service'));
     }
 
     if (!res.ok) {
@@ -87,7 +89,7 @@ export async function* streamChat(messages) {
         try {
           ({ done, value } = await reader.read());
         } catch (err) {
-          throw err?.name === 'AbortError' ? new Error(TIMEOUT_MESSAGE) : err;
+          throw asTimeout(err, err);
         }
         if (done) {
           const { textParts } = parseSseBuffer(`${buffer}\n`);

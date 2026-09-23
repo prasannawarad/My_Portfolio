@@ -403,6 +403,39 @@ async function callGemini(env, systemText, userText, signal) {
   });
 }
 
+async function callGroq(env, messages, signal) {
+  return fetch(GROQ_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.GROQ_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages,
+      // gpt-oss-120b is a reasoning model — its "analysis" tokens draw from the
+      // same completion budget as the visible answer. At the old max_tokens: 400
+      // (sized for the non-reasoning Llama model this replaced), reasoning alone
+      // exhausted the budget on every call and finish_reason came back "length"
+      // with zero answer content. reasoning_effort keeps that phase short instead.
+      max_completion_tokens: 700,
+      reasoning_effort: 'low',
+      temperature: 0.65,
+      stream: true,
+      stop: ['\nUser:', '\nVisitor:', '\nPrasanna AI:'],
+    }),
+    signal,
+  });
+}
+
+/** Reads one chunk to confirm `source` is actually producing output, then releases it. */
+async function probeFirstByte(source, timeoutMs) {
+  const reader = source.getReader();
+  const first = await readWithTimeout(reader, timeoutMs);
+  reader.cancel().catch(() => {});
+  return !first.timedOut && !first.done && !!first.value;
+}
+
 /**
  * Cron-triggered checks, separate from the real chat path. Each uses a throwaway one-word
  * prompt instead of SYSTEM_PROMPT/CURRENT_PORTFOLIO_CONTEXT — reusing those would spend real
@@ -410,21 +443,14 @@ async function callGemini(env, systemText, userText, signal) {
  * streams bytes back within the deadline, since a 200 with a stalled body (not a thrown error)
  * is the exact failure mode this guards against — see chat-hang-cloudflare-worker-2026-09.
  */
-async function checkGemini(env) {
-  if (!env.GEMINI_API_KEY) return { skipped: true };
+async function checkProvider(fetchFn) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), HEALTH_CHECK_TIMEOUT_MS);
   try {
-    const res = await callGemini(env, 'You are a health check. Reply with one word.', 'ping', controller.signal);
+    const res = await fetchFn(controller.signal);
     if (!res.ok || !res.body) return { ok: false, status: res.status };
-    const bridged = await bridgeStream(
-      res.body,
-      () => controller.abort(),
-      HEALTH_CHECK_TIMEOUT_MS,
-      HEALTH_CHECK_TIMEOUT_MS,
-    );
-    if (!bridged) return { ok: false, reason: 'stalled — no bytes before deadline' };
-    bridged.cancel().catch(() => {});
+    const gotBytes = await probeFirstByte(res.body, HEALTH_CHECK_TIMEOUT_MS);
+    if (!gotBytes) return { ok: false, reason: 'stalled — no bytes before deadline' };
     return { ok: true };
   } catch (err) {
     return { ok: false, reason: String(err) };
@@ -433,44 +459,20 @@ async function checkGemini(env) {
   }
 }
 
-async function checkGroq(env) {
-  if (!env.GROQ_API_KEY) return { skipped: true };
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), HEALTH_CHECK_TIMEOUT_MS);
-  try {
-    const res = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.GROQ_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          { role: 'system', content: 'You are a health check.' },
-          { role: 'user', content: 'ping' },
-        ],
-        max_completion_tokens: 10,
-        reasoning_effort: 'low',
-        stream: true,
-      }),
-      signal: controller.signal,
-    });
-    if (!res.ok || !res.body) return { ok: false, status: res.status };
-    const bridged = await bridgeStream(
-      res.body,
-      () => controller.abort(),
-      HEALTH_CHECK_TIMEOUT_MS,
-      HEALTH_CHECK_TIMEOUT_MS,
-    );
-    if (!bridged) return { ok: false, reason: 'stalled — no bytes before deadline' };
-    bridged.cancel().catch(() => {});
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, reason: String(err) };
-  } finally {
-    clearTimeout(timeout);
-  }
+function checkGemini(env) {
+  if (!env.GEMINI_API_KEY) return Promise.resolve({ skipped: true });
+  return checkProvider((signal) =>
+    callGemini(env, 'You are a health check. Reply with one word.', 'ping', signal),
+  );
+}
+
+function checkGroq(env) {
+  if (!env.GROQ_API_KEY) return Promise.resolve({ skipped: true });
+  const messages = [
+    { role: 'system', content: 'You are a health check.' },
+    { role: 'user', content: 'ping' },
+  ];
+  return checkProvider((signal) => callGroq(env, messages, signal));
 }
 
 async function runHealthCheck(env) {
@@ -621,7 +623,7 @@ export default {
       if (gemRes?.ok && gemRes.body) {
         const bridged = await bridgeStream(
           gemRes.body.pipeThrough(geminiToOpenAiStream()),
-          () => gemController.abort(),
+          gemController.abort.bind(gemController),
           UPSTREAM_TIMEOUT_MS,
           IDLE_CHUNK_TIMEOUT_MS,
         );
@@ -641,28 +643,7 @@ export default {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
       try {
-        groqRes = await fetch(GROQ_URL, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${env.GROQ_API_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: MODEL,
-            messages,
-            // gpt-oss-120b is a reasoning model — its "analysis" tokens draw from the
-            // same completion budget as the visible answer. At the old max_tokens: 400
-            // (sized for the non-reasoning Llama model this replaced), reasoning alone
-            // exhausted the budget on every call and finish_reason came back "length"
-            // with zero answer content. reasoning_effort keeps that phase short instead.
-            max_completion_tokens: 700,
-            reasoning_effort: 'low',
-            temperature: 0.65,
-            stream: true,
-            stop: ['\nUser:', '\nVisitor:', '\nPrasanna AI:'],
-          }),
-          signal: controller.signal,
-        });
+        groqRes = await callGroq(env, messages, controller.signal);
       } catch (err) {
         console.error('Groq request failed', err);
       } finally {
@@ -672,7 +653,7 @@ export default {
       if (groqRes?.ok && groqRes.body) {
         const bridged = await bridgeStream(
           groqRes.body,
-          () => controller.abort(),
+          controller.abort.bind(controller),
           UPSTREAM_TIMEOUT_MS,
           IDLE_CHUNK_TIMEOUT_MS,
         );
