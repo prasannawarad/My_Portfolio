@@ -16,7 +16,7 @@ import {
   technicalExperience,
 } from '../data/experience';
 import { contactChannels } from '../data/contactChannels';
-import { homeFeaturedProjects } from '../data/projects';
+import { projects } from '../data/projects';
 import { stackColumns } from '../data/stack';
 import useRevealOnScroll from '../hooks/useRevealOnScroll';
 
@@ -345,8 +345,8 @@ function Home() {
             so no single card looks unfinished next to a styled one — equal cells also
             keep every row flush at each breakpoint. */}
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {homeFeaturedProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} variant="featured" />
+          {projects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
           ))}
         </div>
 

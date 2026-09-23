@@ -8,7 +8,7 @@ import {
   certifications,
   impactMetrics,
 } from './experience.js';
-import { homeFeaturedProjects, projects } from './projects.js';
+import { projects } from './projects.js';
 import { stackColumns } from './stack.js';
 
 /** Hobbies & life beyond work — keep in sync with worker/src/index.js SYSTEM_PROMPT */
@@ -34,7 +34,6 @@ export const profileData = {
   certifications,
   impactMetrics,
   careerProofs,
-  homeFeaturedProjects,
   projects,
   stackColumns,
 };
@@ -110,18 +109,14 @@ function formatExperience() {
 }
 
 function formatProjects() {
-  // Featured (home) projects are a subset of the full list — emit only the full
-  // list so the KB stays under the worker's MAX_KB_CHARS cap.
-  const featuredTitles = new Set(homeFeaturedProjects.map((p) => p.title));
   const body = projects
     .map((p) => {
       const bits = [
-        featuredTitles.has(p.title) ? `${p.title} (featured)` : `${p.title}`,
+        p.title,
         p.description,
         `Tags: ${Array.isArray(p.tags) ? p.tags.join(', ') : ''}`,
       ];
-      if (p.category) bits.push(`Category: ${p.category}`);
-      if (p.codeUrl) bits.push(`Code: ${p.codeUrl}`);
+      if (p.projectUrl && p.projectUrl !== '#') bits.push(`Code: ${p.projectUrl}`);
       if (p.liveUrl && p.liveUrl !== '#') bits.push(`Live: ${p.liveUrl}`);
       return bits.filter(Boolean).join('\n');
     })

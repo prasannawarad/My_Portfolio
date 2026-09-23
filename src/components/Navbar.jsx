@@ -53,8 +53,7 @@ function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const isResumePage = pathname === '/resume';
-  const isProjectsPage = pathname === '/projects';
-  const isStandalonePage = isResumePage || isProjectsPage;
+  const isStandalonePage = isResumePage;
 
   useEffect(() => {
     setIsOpen(false);
@@ -85,7 +84,7 @@ function Navbar() {
       .filter(Boolean);
 
     if (sections.length === 0) {
-      setActiveSection(isProjectsPage ? 'projects' : '');
+      setActiveSection('');
       return undefined;
     }
 
@@ -108,7 +107,7 @@ function Navbar() {
     sections.forEach((section) => observer.observe(section));
 
     return () => observer.disconnect();
-  }, [isProjectsPage]);
+  }, []);
 
   const scrollToSection = (sectionId) => {
     setIsOpen(false);
@@ -157,13 +156,13 @@ function Navbar() {
               key={item.id}
               type="button"
               onClick={() => scrollToSection(item.id)}
-              className={linkClasses(!isStandalonePage && activeSection === item.id || isProjectsPage && item.id === 'projects')}
+              className={linkClasses(!isStandalonePage && activeSection === item.id)}
               aria-label={`Scroll to ${item.label}`}
-              aria-current={!isStandalonePage && activeSection === item.id || isProjectsPage && item.id === 'projects' ? 'page' : undefined}
+              aria-current={!isStandalonePage && activeSection === item.id ? 'page' : undefined}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                  !isStandalonePage && activeSection === item.id || isProjectsPage && item.id === 'projects' ? 'bg-primary' : 'bg-surface-accent'
+                  !isStandalonePage && activeSection === item.id ? 'bg-primary' : 'bg-surface-accent'
                 }`}
                 aria-hidden="true"
               />
@@ -225,13 +224,13 @@ function Navbar() {
               key={item.id}
               type="button"
               onClick={() => scrollToSection(item.id)}
-              className={`min-h-[44px] rounded px-1 py-2 text-left ${linkClasses(!isStandalonePage && activeSection === item.id || isProjectsPage && item.id === 'projects', 'block')}`}
+              className={`min-h-[44px] rounded px-1 py-2 text-left ${linkClasses(!isStandalonePage && activeSection === item.id, 'block')}`}
               aria-label={`Scroll to ${item.label}`}
-              aria-current={!isStandalonePage && activeSection === item.id || isProjectsPage && item.id === 'projects' ? 'page' : undefined}
+              aria-current={!isStandalonePage && activeSection === item.id ? 'page' : undefined}
             >
               <span
                 className={`inline-flex h-1.5 w-1.5 shrink-0 rounded-full ${
-                  !isStandalonePage && activeSection === item.id || isProjectsPage && item.id === 'projects' ? 'bg-primary' : 'bg-surface-accent'
+                  !isStandalonePage && activeSection === item.id ? 'bg-primary' : 'bg-surface-accent'
                 }`}
                 aria-hidden="true"
               />
