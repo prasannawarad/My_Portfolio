@@ -4,8 +4,10 @@ const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 // Groq deprecated llama-3.3-70b-versatile from its catalog (confirmed via /v1/models —
 // it 404s on every call). gpt-oss-120b is the closest current match in size/quality.
 const MODEL = 'openai/gpt-oss-120b';
-const DEFAULT_GEMINI_MODEL = 'gemini-3.6-flash';
+// Not gemini-3.6-flash: its free tier allows only 20 requests a day.
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+const TEMPERATURE = 0.3; // Low, so answers stay close to the facts in the prompt.
 const MAX_CONTENT = 500;
 const MAX_MSGS = 12;
 const MAX_REQUEST_CHARS = 16_000;
@@ -162,7 +164,7 @@ async function callGemini(env, systemText, userText, signal) {
       system_instruction: systemText,
       stream: true,
       generation_config: {
-        temperature: 0.65,
+        temperature: TEMPERATURE,
         // Headroom on purpose: these are thinking models and reasoning tokens draw
         // from the same budget, so a tight cap can return an empty answer.
         max_output_tokens: 1200,
@@ -192,7 +194,7 @@ async function callGroq(env, systemText, userText, signal) {
       // with zero answer content. reasoning_effort keeps that phase short instead.
       max_completion_tokens: 700,
       reasoning_effort: 'low',
-      temperature: 0.65,
+      temperature: TEMPERATURE,
       stream: true,
       stop: ['\nUser:', '\nVisitor:', '\nPrasanna AI:'],
     }),

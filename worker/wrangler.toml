@@ -12,14 +12,15 @@ name = "RATE_LIMITER"
 namespace_id = "1001"
 simple = { limit = 10, period = 60 }
 
-# Hourly health check (worker's `scheduled` handler) — pings Gemini and Groq with a
+# Health check four times a day (worker's `scheduled` handler) — pings Gemini and Groq with a
 # throwaway prompt and logs a `[health-check] ALERT` if both providers are down, so an
 # outage shows up in `wrangler tail` / Cloudflare Logs before a visitor reports it.
+# Not hourly: each check spends one request of the same free daily quota visitors use.
 [triggers]
-crons = ["0 * * * *"]
+crons = ["0 */6 * * *"]
 
 # Secrets — never in this file. Set with `wrangler secret put <NAME>`:
-#   GEMINI_API_KEY  primary provider (Interactions API, gemini-3.6-flash)
+#   GEMINI_API_KEY  primary provider (Interactions API, gemini-3.5-flash-lite)
 #   GROQ_API_KEY    fallback provider (openai/gpt-oss-120b on Groq), used when Gemini is slow or
 #                   errors. Either key alone is enough to serve traffic; the request
 #                   only fails when both are absent or failing.
@@ -27,4 +28,4 @@ crons = ["0 * * * *"]
 # Gemini runs on the Interactions API (v1beta/interactions), not the retired
 # generateContent endpoint — generateContent models are closed to new API keys.
 # Override the model without a code change by adding to [vars]:
-#   GEMINI_MODEL = "gemini-3.6-flash"
+#   GEMINI_MODEL = "gemini-3.5-flash-lite"

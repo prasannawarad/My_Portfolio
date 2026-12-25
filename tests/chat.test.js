@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { EXAMPLES, instantAnswer, SUGGESTIONS } from '../src/chat/answers.js';
 import { readEvents } from '../src/chat/chatApi.js';
+import { cleanAnswer } from '../src/chat/cleanAnswer.js';
 import { complete, runCommand } from '../src/chat/commands.js';
 import { linksFor } from '../src/chat/things.js';
 import { search } from '../src/utils/search.js';
@@ -91,4 +92,13 @@ test('a streamed answer survives being cut anywhere', () => {
     assert.equal(first.text + second.text, 'Hi there', `cut at ${cut}`);
     assert.ok(first.finished || second.finished);
   }
+});
+
+test('a wrong address from the AI is replaced with the real one', () => {
+  const email = 'waradprasanna@gmail.com';
+  assert.equal(cleanAnswer('Reach me at waradprasannaumi@gmail.com.'), `Reach me at ${email}.`);
+  assert.equal(cleanAnswer(`Reach me at ${email}, or call (469) 766-7214.`), `Reach me at ${email}, or call 469-766-7241.`);
+  assert.equal(cleanAnswer('See https://linkedin.com/in/prasanna-w'), 'See https://www.linkedin.com/in/prasannawarad');
+  const facts = 'From October 2025 to May 2026: 319,000+ records, 0.79 AUC, **87.1%** accuracy and k = 60.';
+  assert.equal(cleanAnswer(facts), facts.replaceAll('**', ''));
 });

@@ -1,3 +1,5 @@
+import { bio } from '../data/experience.js';
+
 /**
  * The chat bubble renders raw text, not Markdown. The worker's system prompt asks for
  * plain text, but a model will still slip in emphasis or a link now and then — and an
@@ -7,9 +9,7 @@
  * Runs on every streamed frame, so it must be pure, cheap, and stable on partial text
  * (a half-arrived `**bo` simply loses its markers rather than flickering into bold).
  */
-export function stripMarkdown(text) {
-  if (!text) return '';
-
+function stripMarkdown(text) {
   return (
     text
       // Links first, before their brackets get touched: keep the label, keep the URL.
@@ -31,4 +31,13 @@ export function stripMarkdown(text) {
   );
 }
 
-export default stripMarkdown;
+/**
+ * An AI can get an address almost right: one answer sent visitors to an inbox that isn't mine. So any
+ * email address, phone number or LinkedIn profile it writes is swapped for the real one.
+ */
+const fixContacts = (text) => text
+  .replace(/[\w.+-]+@[\w-]*(\.[\w-]+)*/g, bio.email)
+  .replace(/(\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g, bio.phone)
+  .replace(/https?:\/\/(www\.)?linkedin\.com\/in\/[\w-]*/g, bio.linkedin);
+
+export const cleanAnswer = (text) => fixContacts(stripMarkdown(text));

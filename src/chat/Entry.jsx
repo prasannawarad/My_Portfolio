@@ -4,8 +4,8 @@ import Icon from '../components/Icon';
 import { bio } from '../data/experience';
 import { matcher } from '../utils/search';
 import ChatLink from './ChatLink';
+import { cleanAnswer } from './cleanAnswer';
 import { useChatbot } from './context';
-import stripMarkdown from './stripMarkdown';
 
 const SLOW_AFTER_MS = 5000;
 const ADDRESS = /(https?:\/\/[^\s)]+[^\s).,;:!?]|[\w.+-]+@[\w-]+\.\w+)/;
@@ -51,7 +51,7 @@ function Entry({ entry, isLast }) {
   return (
     <li className="entry">
       <p className="entry__question"><span aria-hidden="true">❯</span> <span className="sr">You asked: </span>{entry.question}</p>
-      {text ? <p className="entry__text"><Linked text={stripMarkdown(text)} />{status === 'waiting' ? <i className="cursor" /> : null}</p> : null}
+      {text ? <p className="entry__text"><Linked text={cleanAnswer(text)} />{status === 'waiting' ? <i className="cursor" /> : null}</p> : null}
       {status === 'waiting' && !text ? <Waiting /> : null}
       {status === 'stopped' ? <p className="entry__wait">Stopped, because you moved on to something else.</p> : null}
       {status === 'failed' ? (
