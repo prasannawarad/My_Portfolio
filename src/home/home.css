@@ -170,19 +170,7 @@
   .interests > :last-child { order: -1; }
   .no-webgl .portrait img { opacity: 0.45; }
 }
-/* Short phones: the face goes up and the type gets smaller, so neither covers the other. */
-@media (max-width: 51.25em) and (max-height: 43.75em) {
-  .portrait { --w: min(150vw, 92vh); }
-  .hero h1 { font-size: min(16vw, 13vh); }
-  .hero__cmd { display: none; }
-  /* The name sits higher on the face here, so the shade under it starts sooner. */
-  .hero__copy::before { background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 82%, transparent) 8rem, var(--bg) 18rem); }
-  .hero__line { font-size: 1.15rem; }
-  .hero__copy > .hero__now { font-size: 0.95rem; margin-top: 0.5rem; }
-  .hero__facts { margin-top: 0.4rem; font-size: 0.8rem; }
-  .hero .actions { margin-top: 1rem; }
-}
-/* Phones on their side: the same idea, so the buttons are nearer the first screen. */
+/* Phones on their side: smaller type, so the buttons are nearer the first screen. */
 @media (max-height: 35em) and (min-width: 37.5em) {
   .hero { padding-top: 1rem; }
   .hero h1 { font-size: 19vh; }

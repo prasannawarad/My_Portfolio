@@ -94,5 +94,11 @@ export const loadFonts = () =>
     new Promise((resolve) => setTimeout(resolve, 2500)),
   ]);
 
+/** Small screens are held close and have few pixels to fill, so they get all of them. */
+export const isHandheld = () => window.innerWidth < 600;
+
 /** Capped, because very dense screens cost far more than they show. */
-export const pixelRatio = () => Math.min(window.devicePixelRatio || 1, window.innerWidth > 2200 ? 1.5 : 2);
+export const pixelRatio = () => {
+  const cap = isHandheld() ? 3 : 2;
+  return Math.min(window.devicePixelRatio || 1, window.innerWidth > 2200 ? 1.5 : cap);
+};

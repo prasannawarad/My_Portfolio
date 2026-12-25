@@ -6,6 +6,7 @@ import Projects from '../home/Projects';
 import Skills from '../home/Skills';
 import Story from '../scene/Story';
 import '../home/home.css';
+import '../home/phone.css';
 
 function Home() {
   return (

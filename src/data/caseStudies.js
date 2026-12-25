@@ -1,5 +1,6 @@
 /**
  * The three featured projects. Shown as windows on the homepage and as full pages at /work/:slug.
+ * `tab` is the short name on the phone's tabs.
  * Every fact here comes from the project's own repo — do not add claims the repo can't back.
  *
  * `demoOffline: true` hides the "Live demo" button without losing the URL. Flip it back to
@@ -10,6 +11,7 @@ export const caseStudies = [
   {
     slug: 'ragbase',
     title: 'RAGBase',
+    tab: 'RAGBase',
     summary: 'Ask questions across your own documents and get answers that link back to the exact passage.',
     teaser:
       'Keyword search finds the right words and misses the meaning. Vector search does the opposite. RAGBase runs both and merges the two rankings.',
@@ -72,6 +74,7 @@ export const caseStudies = [
   {
     slug: 'market-research-copilot',
     title: 'Market Research Copilot',
+    tab: 'Market Research',
     summary: 'A stock-research agent on Databricks that saves its conclusions where people will see them.',
     teaser:
       'Most agent demos only read, and the answer disappears with the chat window. This one writes its report back to the same tables the app reads.',
@@ -124,6 +127,7 @@ export const caseStudies = [
   {
     slug: 'codelens-ai',
     title: 'CodeLens AI',
+    tab: 'CodeLens',
     summary: 'Scores a codebase from 0 to 100, lists what’s wrong, and tracks what gets fixed.',
     teaser:
       'AI reviewers sound sure of themselves whether or not they’re right. So I built a test from 13 defects I labeled by hand. The demo mode, which uses no AI, finds 4 of them. I haven’t published a score for the AI yet.',

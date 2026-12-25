@@ -3,7 +3,7 @@
 My portfolio. Almost everything that looks like a terminal on it really works like one.
 
 - **The portrait is live text.** A WebGL2 shader draws the whole background as JetBrains Mono characters, my photo included. Move the mouse over it and the characters turn back into the photo. The code drifting behind the page comes from my public repos.
-- **The story scene is exactly 19,000 characters.** That's about one for every Dollar General store the pipelines I worked on served. They rearrange into each stop of my career as you scroll.
+- **The story scene is exactly 19,000 characters.** That's about one for every Dollar General store the pipelines I worked on served. They rearrange into each stop of my career as you scroll, or as you swipe on a phone.
 - **The chatbot is part of the site.** Common questions get an instant answer built from the same data as the page. Everything else goes to an AI behind a Cloudflare Worker. It also takes commands: try `help` or `grep spark`.
 - **The case studies say where each project falls short.** Their figures run in the browser.
 

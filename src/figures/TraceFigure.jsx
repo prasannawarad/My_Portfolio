@@ -12,17 +12,18 @@ const STEPS = [
 ];
 const DONE = STEPS.length + 1;
 
-/** The documented AMD run from the project README, replayed as a log. `full` adds the saved report. */
-function TraceFigure({ full = false }) {
+/** The documented AMD run from the project README, replayed as a log. `full` adds the saved report, `brief` explains one step at a time. */
+function TraceFigure({ full = false, brief = false }) {
   const [ref, seen] = useInView('30%');
   const [step, setStep] = useState(() => (prefersReducedMotion() ? DONE : 0));
   const done = step >= DONE;
+  const pause = brief ? 2400 : 1100; // There the words are gone after each step.
 
   useEffect(() => {
     if (!seen || done) return undefined;
-    const timer = setTimeout(() => setStep(step + 1), step === 0 ? 500 : 1100);
+    const timer = setTimeout(() => setStep(step + 1), step === 0 ? 500 : pause);
     return () => clearTimeout(timer);
-  }, [seen, step, done]);
+  }, [seen, step, done, pause]);
 
   const stateOf = (index) => {
     if (step > index + 1) return 'is-done';
@@ -30,16 +31,17 @@ function TraceFigure({ full = false }) {
   };
 
   return (
-    <div className={`trace ${full ? 'is-full' : ''}`} ref={ref}>
+    <div className={`trace ${full ? 'is-full' : ''} ${brief ? 'is-brief' : ''}`} ref={ref}>
       <p className="question">“AMD fell 7% on August 5 despite positive coverage of its data center growth. Explain the disconnect.”</p>
       <ol>
         {STEPS.map((item, index) => (
           <li key={item.tool} className={stateOf(index)}>
             <code>{item.tool}</code>
-            <p>{item.out}</p>
+            {brief ? null : <p>{item.out}</p>}
           </li>
         ))}
       </ol>
+      {brief ? <p className="trace__now">{step ? STEPS[Math.min(step, STEPS.length) - 1].out : null}</p> : null}
       {full ? (
         <blockquote className={done ? 'is-done' : ''}>
           <p>
@@ -56,6 +58,6 @@ function TraceFigure({ full = false }) {
     </div>
   );
 }
-TraceFigure.propTypes = { full: PropTypes.bool };
+TraceFigure.propTypes = { full: PropTypes.bool, brief: PropTypes.bool };
 
 export default TraceFigure;

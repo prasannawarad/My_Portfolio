@@ -53,6 +53,18 @@
   .study__pitch { grid-template-columns: minmax(0, 1fr); }
   .study__why { margin-top: 1rem; }
 }
+/* Phones: closer together, so there is less to scroll. */
+@media (max-width: 37.5em), (max-height: 30em) and (pointer: coarse) {
+  .study__system { padding-top: 1.6rem; }
+  .study__body.section { padding-block: 3rem 3.5rem; }
+  .study__parts { gap: 3rem; }
+  .study h2 { margin-bottom: 0.9rem; font-size: 1.75rem; }
+  .study__parts > section > p { margin-top: 0.9rem; font-size: 1rem; line-height: 1.55; }
+  .study__parts > section > h2 + p { font-size: 1.12rem; }
+  .study__parts .lead { margin-bottom: 0; }
+  .study__figure { margin: 1.3rem calc(var(--gutter) * -0.5) 0; }
+  .study__next { padding-block: 2.2rem; }
+}
 @media (max-width: 37.5em) {
   .study__results { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 }

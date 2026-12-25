@@ -3,7 +3,7 @@
  * step at a time. wireLayout.js decides where and when; this file only draws.
  */
 import { accentRgb } from '../utils/theme';
-import { layOut, STEM } from './wireLayout';
+import { layOut } from './wireLayout';
 
 const FONT = '700 13px "JetBrains Mono", monospace';
 const LINE = '#3a636d';
@@ -52,38 +52,13 @@ function drawPacket(ctx, { cells }, head) {
   ctx.fillRect(cell.x - 5, cell.y - 8, 10, 16);
 }
 
-/** Left to right, each route's words sit above its longest stretch, if they fit there. */
-function drawLabelsAbove(ctx, { routes }, color) {
+/** Each route's words sit above its longest stretch, if they fit there. */
+function drawLabels(ctx, { routes }, color) {
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   routes.forEach(({ text, stretch }) => {
     if (ctx.measureText(text).width <= stretch.length - 12) ctx.fillText(text, stretch.x - 3, stretch.y - 14);
   });
-}
-
-/** Top to bottom, the words sit beside the line. */
-function drawLabelsBeside(ctx, { routes, splits }, color) {
-  const [first, second] = routes;
-  const [x, top] = first.points[0];
-  const y = (top + first.points.at(-1)[1]) / 2;
-  ctx.fillStyle = color;
-  ctx.textAlign = 'left';
-  if (!second) {
-    ctx.fillText(first.text, x + 16, y);
-    return;
-  }
-  // A fork's words go between its two branches.
-  const [left] = first.points.at(splits ? -1 : 0);
-  const [right] = second.points.at(splits ? -1 : 0);
-  const between = y + (splits ? STEM / 2 : -STEM / 2);
-  if (first.text === second.text) {
-    ctx.textAlign = 'center';
-    ctx.fillText(first.text, (left + right) / 2, between);
-    return;
-  }
-  ctx.fillText(first.text, left + 14, between);
-  ctx.textAlign = 'right';
-  ctx.fillText(second.text, right - 14, between);
 }
 
 /** `still` draws one finished picture, with every line lit. */
@@ -109,14 +84,23 @@ export function startWires(canvas, track, { still }) {
     plan.hops.forEach((hop) => {
       hop.routes.forEach((route) => drawPacket(ctx, route, headOf(hop)));
       const color = headOf(hop) > 0 ? gold : MUTED;
-      if (plan.across) drawLabelsAbove(ctx, hop, color);
-      else if (!hop.back) drawLabelsBeside(ctx, hop, color);
+      drawLabels(ctx, hop, color);
     });
 
     plan.stays.forEach((visits, node) => {
       node.classList.toggle('is-reached', still || tick >= visits[0].from);
       node.classList.toggle('is-holding', !still && visits.some(({ from, to }) => tick >= from && tick < to));
     });
+  };
+
+  /** Where the lane is wider than the screen, the view travels along with the example. */
+  const follow = () => {
+    const box = track.parentElement;
+    if (box.scrollWidth <= box.clientWidth) return;
+    const hop = plan.hops.findLast(({ start }) => start === tick);
+    if (!hop && tick) return;
+    const node = (hop ? hop.routes.at(-1).to : track.querySelector('.flow__node')).getBoundingClientRect();
+    box.scrollBy({ left: (node.left + node.right) / 2 - box.getBoundingClientRect().left - box.clientWidth / 2, behavior: 'smooth' });
   };
 
   const measure = () => {
@@ -134,6 +118,7 @@ export function startWires(canvas, track, { still }) {
     timer = setInterval(() => {
       tick = (tick + 1) % plan.duration;
       draw();
+      follow();
     }, TICK_MS);
   };
 

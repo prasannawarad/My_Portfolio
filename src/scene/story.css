@@ -7,7 +7,7 @@
 
 .story__track { height: 330vh; }
 .story__stage { position: sticky; top: var(--header); height: calc(100svh - var(--header)); display: grid; grid-template-rows: minmax(0, 1fr) auto auto; padding-bottom: var(--dock); }
-.story canvas { display: block; width: 100%; height: 100%; min-height: 0; }
+.story__stage canvas { display: block; width: 100%; height: 100%; min-height: 0; }
 
 /* The timeline doubles as the line between the picture and the words. */
 .story__bar { display: flex; align-items: center; gap: 0 clamp(1.5rem, 3.5vw, 3.5rem); padding: 0 var(--gutter); border-block: 1px solid var(--line); }
@@ -31,7 +31,7 @@
 .story__list { padding: clamp(4rem, 8vw, 7rem) var(--gutter) 0; }
 .story__list h2 { margin: 0 0 2.5rem; font-size: clamp(2.4rem, 6vw, 5rem); line-height: 0.95; letter-spacing: -0.045em; }
 .story__list ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem clamp(2rem, 5vw, 5rem); }
-.story__list canvas { height: auto; aspect-ratio: 2; margin-bottom: 1.4rem; border-block: 1px solid var(--line); }
+.story__list canvas { display: block; width: 100%; height: auto; aspect-ratio: 2; margin-bottom: 1.4rem; border-block: 1px solid var(--line); }
 .story__list h3 { margin: 0.5rem 0 0.8rem; }
 
 @media (max-width: 51.25em) {

@@ -81,20 +81,24 @@ function Switcher({ picked, onPick }) {
   );
 }
 
-/** How RAGBase merges a keyword ranking and a vector ranking. `full` prints whole passages. */
-function RankFigure({ full = false }) {
+/** How RAGBase merges a keyword ranking and a vector ranking. `full` prints whole passages, `brief` only the lists. */
+function RankFigure({ full = false, brief = false }) {
   const [picked, setPicked] = useState('a');
   const passage = PASSAGES.find((item) => item.id === picked);
   return (
-    <div className={`rank ${full ? 'is-full' : ''}`}>
+    <div className={`rank ${full ? 'is-full' : ''} ${brief ? 'is-brief' : ''}`}>
       <p className="question">“What do we owe if a shipment is late under schedule B7?”</p>
-      <Board picked={picked} onPick={setPicked} full={full} />
+      {brief ? null : <Board picked={picked} onPick={setPicked} full={full} />}
       <Switcher picked={picked} onPick={setPicked} />
-      <p className="rank__out" aria-live="polite">
-        {passage.text} <em>{passage.source}</em>
-        <code>1/(60+{passage.keyword}) + 1/(60+{passage.vector}) = {passage.score.toFixed(4)}</code>
-      </p>
-      <p className="note">The right passage is second in both lists, which puts it first overall. The keyword ranks and the formula are RAGBase’s own; the passages and vector ranks are made up.</p>
+      {brief ? <p className="note">Second in both, so first when fused. Made-up passages, real formula.</p> : (
+        <>
+          <p className="rank__out" aria-live="polite">
+            {passage.text} <em>{passage.source}</em>
+            <code>1/(60+{passage.keyword}) + 1/(60+{passage.vector}) = {passage.score.toFixed(4)}</code>
+          </p>
+          <p className="note">The right passage is second in both lists, which puts it first overall. The keyword ranks and the formula are RAGBase’s own; the passages and vector ranks are made up.</p>
+        </>
+      )}
     </div>
   );
 }
@@ -102,6 +106,6 @@ function RankFigure({ full = false }) {
 const pickShape = { picked: PropTypes.string.isRequired, onPick: PropTypes.func.isRequired };
 Board.propTypes = { ...pickShape, full: PropTypes.bool.isRequired };
 Switcher.propTypes = pickShape;
-RankFigure.propTypes = { full: PropTypes.bool };
+RankFigure.propTypes = { full: PropTypes.bool, brief: PropTypes.bool };
 
 export default RankFigure;

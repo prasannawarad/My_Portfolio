@@ -13,14 +13,14 @@ const START = Object.fromEntries(PARTS.map((part) => [part.key, part.start]));
 const LABELED = 13;
 const FOUND = 4;
 
-/** CodeLens's real weights, as a set of meters you can drag. `full` also prints the sum. */
-function ScoreFigure({ full = false }) {
+/** CodeLens's real weights, as a set of meters you can drag. `full` also prints the sum, `brief` leaves out the test. */
+function ScoreFigure({ full = false, brief = false }) {
   const [values, setValues] = useState(START);
   const before = useRef(START);
   const exact = Number(PARTS.reduce((sum, part) => sum + values[part.key] * part.weight, 0).toFixed(2));
   const score = Math.round(exact);
   return (
-    <div className={`score ${full ? 'is-full' : ''}`}>
+    <div className={`score ${full ? 'is-full' : ''} ${brief ? 'is-brief' : ''}`}>
       <div className="score__mixer">
         <div className="score__total">
           <output>{score}</output>
@@ -55,16 +55,18 @@ function ScoreFigure({ full = false }) {
         The real weights, starting from demo data. Drag a meter.{' '}
         <button type="button" onClick={() => setValues(START)}>Reset</button>
       </p>
-      <div className="bugs">
-        <p className="question">Testing the reviewer: I labeled {LABELED} defects by hand.</p>
-        <p className="bugs__row" role="img" aria-label={`${FOUND} of ${LABELED} defects found`}>
-          {Array.from({ length: LABELED }, (_, i) => <i key={i} className={i < FOUND ? 'is-hit' : ''} />)}
-        </p>
-        <p className="note">Demo mode, four text patterns and no AI, found {FOUND} with no false alarms. That’s the score the AI has to beat.</p>
-      </div>
+      {brief ? null : (
+        <div className="bugs">
+          <p className="question">Testing the reviewer: I labeled {LABELED} defects by hand.</p>
+          <p className="bugs__row" role="img" aria-label={`${FOUND} of ${LABELED} defects found`}>
+            {Array.from({ length: LABELED }, (_, i) => <i key={i} className={i < FOUND ? 'is-hit' : ''} />)}
+          </p>
+          <p className="note">Demo mode, four text patterns and no AI, found {FOUND} with no false alarms. That’s the score the AI has to beat.</p>
+        </div>
+      )}
     </div>
   );
 }
-ScoreFigure.propTypes = { full: PropTypes.bool };
+ScoreFigure.propTypes = { full: PropTypes.bool, brief: PropTypes.bool };
 
 export default ScoreFigure;

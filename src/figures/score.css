@@ -29,6 +29,16 @@
   .score label { grid-template-columns: minmax(0, 1fr) auto 3ch; }
   .score .meter { grid-column: 1 / -1; grid-row: 2; }
 }
+/* Everything about one part on one line. */
+.score.is-brief .score__mixer { gap: 0.7rem; }
+.score.is-brief .score__total { display: flex; align-items: baseline; gap: 0.8rem; }
+.score.is-brief .score__total output { min-width: 0; font-size: 3.6rem; }
+.score.is-brief .score__meters { gap: 0; }
+@container (min-width: 15em) and (max-width: 35em) {
+  .is-brief label { grid-template-columns: 15ch minmax(0, 1fr) 3ch; min-height: 40px; font-size: 0.8rem; }
+  .is-brief label i { display: none; }
+  .is-brief .meter { grid-column: auto; grid-row: auto; height: 20px; }
+}
 /* A narrow box or large text: the name gets a line of its own. */
 @container (max-width: 15em) {
   .score label { grid-template-columns: auto minmax(0, 1fr); }

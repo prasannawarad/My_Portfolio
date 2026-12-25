@@ -18,8 +18,8 @@
 .rank__tabs { display: flex; flex-wrap: wrap; margin-bottom: 0.9rem; }
 .rank__tabs button { flex: 1 0 8ch; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid var(--line); background: none; font: 700 0.88rem/1 var(--mono); color: var(--muted); }
 .rank__tabs button[aria-pressed='true'] { color: var(--gold); border-color: var(--gold); }
-.rank__switcher ol { position: relative; height: calc(5 * 3.25rem); }
-.rank__switcher li { position: absolute; inset: 0 0 auto; transform: translateY(calc((var(--rank) - 1) * 3.25rem)); transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.rank__switcher ol { position: relative; height: calc(5 * var(--row, 3.25rem)); }
+.rank__switcher li { position: absolute; inset: 0 0 auto; transform: translateY(calc((var(--rank) - 1) * var(--row, 3.25rem))); transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.3, 1); }
 
 .rank__out { margin: 1rem 0 0; color: #fff; }
 .rank__out em { font-style: normal; color: var(--muted); }
@@ -29,6 +29,7 @@
 @container (max-width: 53.75em) {
   .is-full .rank__board { --row: 5.5rem; }
 }
+.is-brief .rank__switcher { display: block; }
 @container (max-width: 37.5em) {
   .rank__board { display: none; }
   .rank__switcher { display: block; }

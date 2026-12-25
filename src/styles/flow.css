@@ -3,6 +3,7 @@
 .flow__lane { min-width: 0; margin: 0; }
 .flow figcaption { margin-bottom: 0.9rem; padding-right: 5rem; font: 700 0.9rem/1.4 var(--mono); color: var(--gold); }
 .flow__track { position: relative; }
+.flow__view:focus-visible { outline-offset: 6px; }
 .flow canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .flow ol { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: calc(38vw / var(--steps)); margin: 0; padding: 0; list-style: none; }
 .flow__step { display: grid; gap: 0.8rem; }
@@ -18,15 +19,16 @@
 .flow__pause { position: absolute; right: -0.6rem; top: -0.75rem; min-height: 44px; padding: 0 0.6rem; border: 0; background: none; font: 500 0.82rem/1 var(--mono); color: var(--muted); }
 .flow__pause:hover { color: var(--gold); }
 
+/* Too narrow for the whole lane: it slides past, one step at a time, with the edges faded to say there is more. */
 @media (max-width: 62.5em) {
-  .flow ol { grid-auto-flow: row; grid-auto-columns: auto; gap: 3.9rem; }
-  .flow__step { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1rem; }
-  .flow__track[data-loop] { padding: 0 2.2rem 0 0; }
-  .flow__loop { position: static; margin-top: 1rem; }
-}
-/* Two lanes sit side by side on a tablet. */
-@media (min-width: 40em) and (max-width: 62.5em) {
-  .flow:has(.flow__lane + .flow__lane) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+  .flow { gap: 1.2rem; }
+  .flow figcaption { margin-bottom: 0.3rem; }
+  .flow__view { margin: 0 calc(var(--gutter) * -1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask: linear-gradient(to right, transparent, #000 var(--gutter) calc(100% - var(--gutter)), transparent); mask: linear-gradient(to right, transparent, #000 var(--gutter) calc(100% - var(--gutter)), transparent); }
+  .flow__view::-webkit-scrollbar { display: none; }
+  .flow__track { width: max-content; min-width: 100%; padding: 0.6rem var(--gutter); }
+  .flow__track[data-loop] { padding-bottom: 0.6rem; }
+  .flow__loop { position: sticky; left: var(--gutter); width: fit-content; max-width: calc(100vw - 2 * var(--gutter)); margin-top: 3.4rem; }
+  .flow ol { grid-auto-columns: min(11rem, 72vw); gap: min(8.5rem, 43vw); }
 }
 /* Phones with very large text. */
 @media (max-width: 18em) {

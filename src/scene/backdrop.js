@@ -118,6 +118,20 @@ export function startBackdrop(canvas) {
         wake();
       });
       on(document.documentElement, 'pointerleave', () => { lensTo = 0; });
+      // A finger does the same, with a smaller circle. Touch events keep coming while the page scrolls under it.
+      const touch = ({ touches: [finger] }) => {
+        aim[0] = finger.clientX;
+        aim[1] = finger.clientY;
+        if (lens < 0.05) mouse.splice(0, 2, ...aim);
+        lensTo = 0.6;
+        if (reduced) lens = lensTo;
+        wake();
+      };
+      on(window, 'touchstart', touch);
+      on(window, 'touchmove', touch);
+      const lift = () => { lensTo = 0; if (reduced) lens = 0; wake(); };
+      on(window, 'touchend', lift);
+      on(window, 'touchcancel', lift);
       on(window, 'pointerdown', (event) => sendPulse(event.clientX, event.clientY));
       on(window, 'resize', () => { field.resize(); wake(); });
       on(window, 'scroll', wake);

@@ -4,7 +4,7 @@
  * the face into text, the way a CRT would show it.
  */
 import { developPhoto } from './develop';
-import { attribute, createProgram, createTexture, getContext, pixelRatio, uploadImage, uploadSheet } from './gl';
+import { attribute, createProgram, createTexture, getContext, isHandheld, pixelRatio, uploadImage, uploadSheet } from './gl';
 
 const TEXT_WIDTH = 256;
 const TEXT_ROWS = 64;
@@ -139,7 +139,8 @@ export function createField(canvas, { source, photo }) {
     gl.uniform1f(uniform('uDpr'), dpr);
     const page = [Math.round(6 * dpr), Math.round(10 * dpr)];
     // The face needs more characters than the page, and packed closer so the rows don't show as stripes.
-    const small = [Math.round(4.6 * dpr), Math.round(6.6 * dpr)];
+    const [width, height] = isHandheld() ? [3, 4.34] : [4.6, 6.6];
+    const small = [Math.round(width * dpr), Math.round(height * dpr)];
     uploadSheet(gl, 0, ...page);
     uploadSheet(gl, 4, ...small);
     gl.uniform2i(uniform('uGlyph'), ...page);

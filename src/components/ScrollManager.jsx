@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import { normalizePath } from '../config/routeMeta.js';
-import { scrollToIdWhenReady, SECTION_IDS } from '../utils/scroll';
+import { reveal, scrollToIdWhenReady, SECTION_IDS } from '../utils/scroll';
 
 /** Pages render a moment after the URL changes, so wait until this one is tall enough. */
 function restore({ top, followed }, attempts = 40) {
   requestAnimationFrame(() => {
     window.scrollTo({ top, behavior: 'instant' });
     if (Math.abs(window.scrollY - top) > 2 && attempts > 0) restore({ top, followed }, attempts - 1);
-    else if (followed) document.querySelector(`#main a[href="${CSS.escape(followed)}"]`)?.focus({ preventScroll: true });
+    else if (followed) {
+      const link = document.querySelector(`#main a[href="${CSS.escape(followed)}"]`);
+      if (link) reveal(link);
+      link?.focus({ preventScroll: true });
+    }
   });
 }
 
@@ -50,16 +54,16 @@ function useKeepPlace() {
       const found = document.elementsFromPoint(window.innerWidth / 2, eyeLine()).find((el) => el.closest('#main > *'));
       const el = found?.closest('.story') ?? found; // Turning swaps everything inside the story.
       const box = el?.getBoundingClientRect();
-      place = el && window.scrollY > 0 ? { el, share: (eyeLine() - box.top) / box.height } : null;
+      place = el && window.scrollY > 0 ? { el, id: el.closest('[id]').id, share: (eyeLine() - box.top) / box.height } : null;
     };
     const onScroll = () => {
       clearTimeout(timer);
       timer = setTimeout(note, 150);
     };
     const hold = () => {
-      if (!place?.el.isConnected) return;
-      // The other layout may hide it. Then the nearest thing around it that shows will do.
-      let shown = place.el;
+      // The other layout may have replaced it, or hide it. Then the nearest thing around it that shows will do.
+      let shown = place?.el.isConnected ? place.el : document.getElementById(place?.id);
+      if (!shown) return;
       while (!shown.getClientRects().length) shown = shown.parentElement;
       const box = shown.getBoundingClientRect();
       window.scrollBy({ top: box.top + (shown === place.el ? box.height * place.share : 0) - eyeLine(), behavior: 'instant' });

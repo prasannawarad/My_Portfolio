@@ -221,6 +221,9 @@ const fitted = (draw) => (ctx, width, height, time) => {
   draw(ctx, time);
 };
 
+/** Every drawing here is made for this many characters. */
+export const SHAPE_GRIDS = [[96, 60]];
+
 export const shapes = {
   cricket: { label: 'Cricket bat, ball and stumps', picture: fitted(cricket) },
   pickleball: { label: 'Pickleball paddle and ball', picture: fitted(pickleball) },

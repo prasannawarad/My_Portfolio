@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { scrollToId } from '../utils/scroll';
 import useMediaQuery from '../utils/useMediaQuery';
+import usePhone from '../utils/usePhone';
 import { setCover } from './backdrop';
 import { canAnimate, startBlock } from './block';
 import { chapters } from './chapters';
+import Player from './Player';
 import StillPicture from './StillPicture';
 import './story.css';
 
@@ -18,10 +20,14 @@ const chapterText = ({ when, title, text }) => (
   </>
 );
 
-/** Whether a picture and its words fit on one screen. Not on a phone turned sideways, a very small one, or with very large text. */
-const FITS = '(min-width: 20.5em) and (orientation: portrait), (min-width: 35em) and (min-height: 35em)';
+/** Whether a picture and its words fit on one screen. Not in a short, wide window. */
+const FITS = '(orientation: portrait), (min-height: 35em)';
 
-/** The whole story as an ordinary list, for small screens, reduced motion and browsers without WebGL. */
+/** A moment for the picture, then a relaxed reading pace. */
+const readingTime = ({ title, text }) => 2.5 + `${title} ${text}`.split(' ').length * 0.27;
+const slides = chapters.map((chapter) => ({ ...chapter, seconds: readingTime(chapter), content: chapterText(chapter) }));
+
+/** The whole story as an ordinary list, for reduced motion and browsers without WebGL. */
 function StoryList() {
   return (
     <div className="story__list">
@@ -106,6 +112,14 @@ function StoryScroll() {
 function Story() {
   const [animated] = useState(canAnimate);
   const fits = useMediaQuery(FITS);
+  const isPhone = usePhone();
+  if (isPhone) {
+    return (
+      <section className="story" aria-labelledby="story-title">
+        <Player heading={<h2 id="story-title">How I got here</h2>} name="Chapters" slides={slides} grids={GRIDS} showLabels />
+      </section>
+    );
+  }
   return (
     <section className="story" aria-labelledby="story-title">
       {animated && fits ? <StoryScroll /> : <StoryList />}

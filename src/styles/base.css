@@ -88,6 +88,11 @@ mark { background: var(--gold); color: var(--code); padding: 0 0.12em; }
 .reopen { font: 500 0.9rem var(--mono); color: var(--muted); padding: 1rem 0; }
 .reopen button { background: none; border: 0; color: var(--gold); text-decoration: underline; }
 
+/* Slides side by side, one at a time (see useDeck in utils/swipe.js). */
+.deck { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.deck::-webkit-scrollbar { display: none; }
+.deck > * { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+
 /* Sections */
 .section { position: relative; padding: clamp(5rem, 10vw, 8.5rem) var(--gutter) 0; background: color-mix(in srgb, var(--bg) 66%, transparent); }
 .section:last-child { padding-bottom: clamp(4rem, 9vw, 8rem); }
@@ -116,6 +121,15 @@ mark { background: var(--gold); color: var(--code); padding: 0 0.12em; }
   :root { --dock: 4.75rem; }
   /* iOS zooms the page when a focused field is under 16px. */
   input, textarea { font-size: max(16px, 1rem) !important; }
+}
+
+/* Phones: tighter, because everything on them is scrolled by hand. */
+@media (max-width: 37.5em), (max-height: 30em) and (pointer: coarse) {
+  .section { padding-top: 3.75rem; }
+  .section:last-child { padding-bottom: 5.5rem; }
+  .path-title { margin-bottom: 1.1rem; }
+  .subhead { margin: 3.2rem 0 1.1rem; font-size: 1.55rem; }
+  .lead { margin-bottom: 1.5rem; font-size: 1.02rem; line-height: 1.5; }
 }
 
 @media (pointer: coarse) {
