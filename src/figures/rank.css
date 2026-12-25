@@ -1,0 +1,35 @@
+.rank { container-type: inline-size; }
+.rank ol { margin: 0; padding: 0; list-style: none; }
+.rank li button { display: flex; gap: 0.7rem; align-items: baseline; width: 100%; min-height: 44px; padding: 0.65rem 0.7rem; text-align: left; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); font: 500 0.82rem/1.35 var(--mono); color: var(--text); transition: background 0.15s; }
+.rank li b { color: var(--gold); }
+.rank li button[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--code); }
+.rank li button[aria-pressed='true'] b { color: inherit; }
+
+.rank__board { --row: 3.25rem; position: relative; display: grid; grid-template-columns: repeat(3, 30%); justify-content: space-between; padding-top: 1.5rem; }
+.rank__name { position: absolute; top: 0; margin: 0; font: 700 0.82rem/1 var(--mono); color: var(--gold); }
+.rank__col ol { display: grid; grid-auto-rows: var(--row); align-items: center; }
+.rank__board svg { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--row) * 5); pointer-events: none; }
+.rank__board path { fill: none; stroke: #3a636d; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.rank__board .is-picked path { stroke: var(--gold); stroke-width: 3; }
+.is-full .rank__board { --row: 4.625rem; }
+.is-full .rank__board li button { min-height: 3.875rem; align-items: center; }
+
+.rank__switcher { display: none; }
+.rank__tabs { display: flex; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.rank__tabs button { flex: 1 0 8ch; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid var(--line); background: none; font: 700 0.88rem/1 var(--mono); color: var(--muted); }
+.rank__tabs button[aria-pressed='true'] { color: var(--gold); border-color: var(--gold); }
+.rank__switcher ol { position: relative; height: calc(5 * 3.25rem); }
+.rank__switcher li { position: absolute; inset: 0 0 auto; transform: translateY(calc((var(--rank) - 1) * 3.25rem)); transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.3, 1); }
+
+.rank__out { margin: 1rem 0 0; color: #fff; }
+.rank__out em { font-style: normal; color: var(--muted); }
+.rank__out code { display: block; margin-top: 0.35rem; font: 500 0.86rem var(--mono); color: var(--string); }
+
+/* Whole passages take three lines here. */
+@container (max-width: 53.75em) {
+  .is-full .rank__board { --row: 5.5rem; }
+}
+@container (max-width: 37.5em) {
+  .rank__board { display: none; }
+  .rank__switcher { display: block; }
+}

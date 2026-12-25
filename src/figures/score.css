@@ -1,0 +1,37 @@
+.score { container-type: inline-size; }
+.score__mixer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.2rem 2.4rem; align-items: center; }
+.score__total { font-family: var(--mono); }
+.score__total output { font-weight: 800; font-size: clamp(5rem, 10vw, 9.5rem); line-height: 1; letter-spacing: -0.08em; display: block; min-width: 1.75ch; color: var(--gold); text-shadow: 0 0 50px color-mix(in srgb, var(--gold) 38%, transparent); }
+.score__total span { font-size: 0.86rem; color: var(--muted); }
+.score__meters { display: grid; gap: 0.95rem; }
+.score label { display: grid; grid-template-columns: 15ch 5ch minmax(0, 1fr) 3ch; gap: 0.8rem; align-items: center; font: 500 0.86rem/1 var(--mono); }
+.score label i { font-style: normal; color: var(--muted); }
+.score label b { text-align: right; color: var(--gold); }
+.score__sum { margin: 1.6rem 0 0; font: 500 0.88rem/1.6 var(--mono); color: var(--string); }
+.score > .note { margin-top: 1.2rem; }
+.score__sum + .note { margin-top: 0.4rem; }
+
+.meter { position: relative; height: 24px; }
+.meter::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--gold) var(--v), #1d363c var(--v)); -webkit-mask: repeating-linear-gradient(to right, #000 0 7px, transparent 7px 10px); mask: repeating-linear-gradient(to right, #000 0 7px, transparent 7px 10px); }
+.meter:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+/* The real slider is invisible and taller than it looks, so a thumb can hit it. A vertical swipe still scrolls the page. */
+.meter input { position: absolute; inset: -10px 0; width: 100%; height: 44px; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+
+.bugs { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.bugs .question { margin-bottom: 0.9rem; }
+.bugs__row { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.bugs__row i { height: 34px; border: 1px solid #3a636d; border-radius: 3px; }
+.bugs__row .is-hit { background: var(--gold); border-color: var(--gold); }
+.bugs .note { margin-top: 0.9rem; }
+
+@container (max-width: 35em) {
+  .score__mixer { grid-template-columns: minmax(0, 1fr); }
+  .score label { grid-template-columns: minmax(0, 1fr) auto 3ch; }
+  .score .meter { grid-column: 1 / -1; grid-row: 2; }
+}
+/* A narrow box or large text: the name gets a line of its own. */
+@container (max-width: 15em) {
+  .score label { grid-template-columns: auto minmax(0, 1fr); }
+  .score label > span:first-child { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+  .score .meter { grid-row: 3; }
+}

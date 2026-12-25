@@ -5,6 +5,13 @@ compatibility_date = "2024-12-01"
 [vars]
 ALLOWED_ORIGIN = "https://prasannawarad.com"
 
+# Questions per visitor per minute. Counted separately in each Cloudflare location, so it slows abuse
+# down rather than setting a hard global cap. The provider quotas are the hard cap.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
 # Hourly health check (worker's `scheduled` handler) — pings Gemini and Groq with a
 # throwaway prompt and logs a `[health-check] ALERT` if both providers are down, so an
 # outage shows up in `wrangler tail` / Cloudflare Logs before a visitor reports it.
@@ -13,7 +20,7 @@ crons = ["0 * * * *"]
 
 # Secrets — never in this file. Set with `wrangler secret put <NAME>`:
 #   GEMINI_API_KEY  primary provider (Interactions API, gemini-3.6-flash)
-#   GROQ_API_KEY    fallback provider (openai/gpt-oss-120b on Groq), used when Gemini
+#   GROQ_API_KEY    fallback provider (openai/gpt-oss-120b on Groq), used when Gemini is slow or
 #                   errors. Either key alone is enough to serve traffic; the request
 #                   only fails when both are absent or failing.
 #

@@ -1,23 +1,32 @@
-import { Outlet, useLocation } from 'react-router-dom';
-import HashScrollHandler from './HashScrollHandler';
-import Navbar from './Navbar';
+import { Suspense, useEffect, useRef } from 'react';
+import { Outlet } from 'react-router-dom';
+import ChatDock from '../chat/ChatDock';
+import { ChatProvider } from '../chat/ChatContext';
+import { startBackdrop } from '../scene/backdrop';
 import Footer from './Footer';
+import ScrollManager from './ScrollManager';
+import Header from './Header';
 import Seo from './Seo';
 
 function Layout() {
-  const { pathname } = useLocation();
-  const showFooter = pathname !== '/resume';
+  const canvas = useRef(null);
+  useEffect(() => startBackdrop(canvas.current), []);
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col bg-background-dark text-text-main font-display antialiased overflow-x-safe">
+    <ChatProvider>
+      <canvas ref={canvas} className="field" aria-hidden="true" />
+      <div className="glass" aria-hidden="true" />
       <Seo />
-      <HashScrollHandler />
-      <Navbar />
-      <main className="flex w-full min-w-0 flex-grow flex-col items-center">
-        <Outlet />
+      <ScrollManager />
+      <Header />
+      <main id="main" tabIndex={-1}>
+        <Suspense fallback={<div className="page-loading" />}>
+          <Outlet />
+        </Suspense>
       </main>
-      {showFooter ? <Footer /> : null}
-    </div>
+      <Footer />
+      <ChatDock />
+    </ChatProvider>
   );
 }
 

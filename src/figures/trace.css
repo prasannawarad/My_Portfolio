@@ -1,0 +1,19 @@
+.trace ol { list-style: none; margin: 0; padding: 0; }
+.trace li { position: relative; padding: 0 0 1.15rem 2rem; }
+.trace li::before { content: ''; position: absolute; left: 0.45rem; top: 0; bottom: 0; border-left: 1px solid var(--line); }
+.trace li:last-child::before { bottom: auto; height: 0.8rem; }
+.trace li::after { content: ''; position: absolute; left: 0.45rem; top: 0.8rem; width: 1rem; border-top: 1px solid var(--line); }
+.trace :is(.is-live, .is-done) code { color: var(--gold); }
+.trace :is(.is-live, .is-done) p { color: var(--text); }
+.trace :is(.is-live, .is-done)::before, .trace :is(.is-live, .is-done)::after { border-color: var(--gold); }
+.trace code { font: 700 0.95rem/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; transition: color 0.3s; }
+.trace li.is-live code::after { content: ' '; display: inline-block; width: 0.6em; height: 1.1em; margin-left: 0.5ch; vertical-align: -0.18em; background: var(--gold); animation: blink 0.7s steps(1) infinite; }
+.trace li p { margin: 0.15rem 0 0; color: var(--muted); transition: color 0.3s; }
+
+.trace blockquote { margin: 0.6rem 0 0; padding: 1.3rem 0 0; border-top: 1px solid var(--line); }
+.trace blockquote.is-done p { color: #fff; }
+.trace blockquote p { margin: 0; max-width: 46ch; font-size: clamp(1.15rem, 1.9vw, 1.45rem); line-height: 1.4; letter-spacing: -0.015em; color: var(--muted); transition: color 0.6s; }
+.trace blockquote footer { margin-top: 0.7rem; font: 500 0.84rem/1.4 var(--mono); color: var(--string); }
+@media (min-width: 56.25em) {
+  .trace.is-full li { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: 1.5rem; }
+}

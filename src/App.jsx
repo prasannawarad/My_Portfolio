@@ -1,43 +1,37 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { lazy } from 'react';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import Layout from './components/Layout';
+import Broken from './pages/Broken';
+import CaseStudy from './pages/CaseStudy';
 import Home from './pages/Home';
-import { SECTION_IDS } from './utils/scrollToAnchor';
+import NotFound from './pages/NotFound';
+import { SECTION_IDS } from './utils/scroll';
 
+// The only heavy page: it brings a PDF renderer with it.
 const Resume = lazy(() => import('./pages/Resume'));
-const ChatWidget = lazy(() => import('./components/chat/ChatWidget'));
 
-function ResumeRoute() {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[50vh] w-full items-center justify-center bg-background-dark font-mono text-sm text-text-muted">
-          Loading resume…
-        </div>
-      }
-    >
-      <Resume />
-    </Suspense>
-  );
-}
+const sectionRoutes = SECTION_IDS.filter((id) => id !== 'home').map((id) => ({ path: `/${id}`, element: <Home /> }));
 
-function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
-          {SECTION_IDS.filter((id) => id !== 'home').map((id) => (
-            <Route key={id} path={`/${id}`} element={<Home />} />
-          ))}
-          <Route path="/resume" element={<ResumeRoute />} />
-        </Route>
-      </Routes>
-      <Suspense fallback={null}>
-        <ChatWidget />
-      </Suspense>
-    </BrowserRouter>
-  );
-}
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    errorElement: <Broken />,
+    children: [
+      {
+        // A page that breaks keeps the menu and the chat around it.
+        errorElement: <Broken />,
+        children: [
+          { path: '/', element: <Home /> },
+          ...sectionRoutes,
+          { path: '/work/:slug', element: <CaseStudy /> },
+          { path: '/resume', element: <Resume /> },
+          { path: '*', element: <NotFound /> },
+        ],
+      },
+    ],
+  },
+]);
+
+const App = () => <RouterProvider router={router} />;
 
 export default App;

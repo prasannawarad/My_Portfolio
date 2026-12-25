@@ -1,0 +1,22 @@
+.section.resume { padding-top: clamp(2rem, 5vh, 3.5rem); padding-bottom: 5rem; }
+.resume__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.4rem 3rem; margin-bottom: 2rem; }
+.resume h1 { margin: 0; font-size: min(clamp(3rem, 8.4vw, 7.6rem), 12.5vw); line-height: 0.9; letter-spacing: -0.055em; }
+.resume h1 i { font-style: normal; color: var(--gold); letter-spacing: -0.02em; margin-right: 0.04em; }
+.resume__new { grid-column: 1 / -1; margin: 0; max-width: 70ch; color: var(--text); }
+.resume__new .link { padding: 0; }
+/* The zoom buttons stay in reach while reading. Clip, because a sticky bar can't escape hidden overflow. */
+.resume .window { max-width: 1000px; margin: 0 auto; overflow: clip; }
+.resume .window__bar { position: sticky; top: var(--header); z-index: 1; height: 48px; justify-content: space-between; padding-right: 0.3rem; }
+.resume__zoom { display: flex; align-items: center; font: 500 0.82rem/1 var(--mono); color: var(--text); }
+.resume__zoom output { min-width: 5ch; text-align: center; }
+.resume__zoom button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--gold); }
+.resume__zoom button:hover { color: var(--bright); }
+.resume__zoom button:disabled { color: var(--line); }
+/* Room for a letter page while it loads, but never more than it will fill. */
+.resume__desk { min-height: min(60vh, 1.29 * (100vw - 2 * var(--gutter))); overflow-x: auto; isolation: isolate; }
+.resume__desk .react-pdf__Page { width: max-content; }
+.resume__state { margin: 0; padding: 4rem 1.5rem; text-align: center; font: 500 0.95rem/1.6 var(--mono); color: var(--text); }
+.resume__state a { color: var(--gold); text-underline-offset: 3px; }
+@media (max-width: 51.25em) {
+  .resume__head { grid-template-columns: minmax(0, 1fr); }
+}

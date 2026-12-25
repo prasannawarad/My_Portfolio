@@ -1,0 +1,47 @@
+/* How I got here: one block of characters, pinned while its four chapters scroll by. */
+.story { position: relative; background: var(--code); }
+.story h3 { margin: 0; font-size: clamp(1.7rem, 3.3vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; }
+.story p { margin: 0; }
+.story__when { font: 500 0.88rem/1.4 var(--mono); color: var(--gold); }
+.story__text { max-width: 56ch; color: var(--text); font-size: 1.08rem; line-height: 1.5; }
+
+.story__track { height: 330vh; }
+.story__stage { position: sticky; top: var(--header); height: calc(100svh - var(--header)); display: grid; grid-template-rows: minmax(0, 1fr) auto auto; padding-bottom: var(--dock); }
+.story canvas { display: block; width: 100%; height: 100%; min-height: 0; }
+
+/* The timeline doubles as the line between the picture and the words. */
+.story__bar { display: flex; align-items: center; gap: 0 clamp(1.5rem, 3.5vw, 3.5rem); padding: 0 var(--gutter); border-block: 1px solid var(--line); }
+.story__bar h2 { margin: 0; font-size: 1.08rem; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+.story__bar nav { display: flex; flex: 1; gap: 0.8rem; }
+.story__bar button { min-height: 48px; padding: 0; border: 0; background: none; font: 500 0.95rem/1 var(--mono); color: var(--muted); }
+.story__bar nav button { flex: 1; display: flex; align-items: center; gap: 0.8rem; text-align: left; }
+.story__bar nav button:last-child { flex: none; min-width: 44px; }
+.story__bar nav button:not(:last-child)::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.story__bar button:hover { color: #fff; }
+.story__bar button[aria-current] { color: var(--gold); font-weight: 700; }
+.story__bar .story__skip { color: var(--gold); text-decoration: underline; text-underline-offset: 5px; white-space: nowrap; }
+.story__bar .story__skip:hover { color: var(--bright); }
+
+.story__copy { display: grid; grid-template-columns: minmax(0, 1fr); padding: 1.2rem var(--gutter) 1.4rem; }
+.story__copy article { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0.5rem 3rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.story__copy .is-active { opacity: 1; pointer-events: auto; }
+.story__copy .story__text { grid-area: 1 / 2 / 3; }
+
+/* Without the scroll: the same four chapters as a list (see Story.jsx). */
+.story__list { padding: clamp(4rem, 8vw, 7rem) var(--gutter) 0; }
+.story__list h2 { margin: 0 0 2.5rem; font-size: clamp(2.4rem, 6vw, 5rem); line-height: 0.95; letter-spacing: -0.045em; }
+.story__list ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem clamp(2rem, 5vw, 5rem); }
+.story__list canvas { height: auto; aspect-ratio: 2; margin-bottom: 1.4rem; border-block: 1px solid var(--line); }
+.story__list h3 { margin: 0.5rem 0 0.8rem; }
+
+@media (max-width: 51.25em) {
+  .story__bar { flex-wrap: wrap; justify-content: space-between; }
+  .story__bar nav { order: 1; flex-basis: 100%; }
+  .story__bar button { min-height: 44px; }
+  .story__copy { padding-block: min(1rem, 1.6svh) 0.6rem; }
+  .story__copy article { display: block; }
+  .story h3 { margin: 0.35rem 0 0.5rem; font-size: clamp(1.45rem, 6.6vw, 2.2rem); }
+  /* Smaller on short phones, to leave the picture some room. */
+  .story__text { font-size: clamp(0.9rem, 2.6svh, 1rem); line-height: 1.45; }
+  .story__list ol { grid-template-columns: minmax(0, 1fr); }
+}

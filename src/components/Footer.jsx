@@ -1,30 +1,21 @@
-import { useLocation } from 'react-router-dom';
+import { siteDetails } from '../data/about';
+import { bio } from '../data/experience';
+import './footer.css';
 
 function Footer() {
-  const { pathname } = useLocation();
-  const showProjectMetrics = pathname === '/projects';
-
   return (
-    <footer className="site-footer border-t border-surface-accent bg-surface-dark py-8 px-4 sm:px-6 lg:px-8 text-center mt-auto w-full">
-      {showProjectMetrics ? (
-        <div className="mb-4 flex justify-center gap-4 text-xs font-mono text-text-muted" aria-label="System metrics">
-          <span>
-            RAM: <span className="text-primary">12%</span>
-          </span>
-          <span>
-            CPU: <span className="text-primary">04%</span>
-          </span>
-          <span>
-            UPTIME: <span className="text-primary">24d 14h 22m</span>
-          </span>
-        </div>
-      ) : null}
-      <p className="font-mono text-sm text-text-muted">
-        © {new Date().getFullYear()} Prasanna Kailash Warad. Built with <span className="text-primary">Tailwind</span>{' '}
-        &amp; <span className="text-primary">Passion</span>. <br className="md:hidden" />
-        <span className="hidden md:inline"> | </span>
-        System Status: <span className="text-green-500">Normal</span>
-      </p>
+    <footer className="site-footer">
+      <div>
+        <h2>What you’re looking at</h2>
+        <p>{siteDetails}</p>
+      </div>
+      <ul>
+        <li><a href={`mailto:${bio.email}`}>Email</a></li>
+        <li><a href={bio.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href={bio.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href={bio.siteRepo} target="_blank" rel="noopener noreferrer">Source code</a></li>
+      </ul>
+      <p className="site-footer__name">© {new Date().getFullYear()} {bio.name}</p>
     </footer>
   );
 }

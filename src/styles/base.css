@@ -1,0 +1,131 @@
+/*
+ * Tokens, reset, and the pieces every page shares. Section styles live next to their components.
+ * Breakpoints are in em (16px each at the default size), so someone who enlarges their browser's
+ * text gets the roomier phone layout instead of a cut-off desktop one.
+ */
+
+/* Arial stretched to the size of Space Grotesk, so lines don't rewrap when the real font arrives. */
+@font-face { font-family: 'Space Grotesk Fallback'; font-weight: 400 500; src: local('Arial'), local('Roboto'); size-adjust: 109.4%; ascent-override: 90%; descent-override: 26.7%; }
+@font-face { font-family: 'Space Grotesk Fallback'; font-weight: 700; src: local('Arial Bold'), local('Roboto Bold'); size-adjust: 102.2%; ascent-override: 96.3%; descent-override: 28.6%; }
+
+:root {
+  --bg: #0b1416;
+  --surface: #132326;
+  --line: #24424a;
+  --code: #080f10;
+  --text: #e2e8f0;
+  --muted: #a3b2c3;
+  --string: #86efac;
+  --gold: #d4af37;
+  --bright: #fff3c4;
+  --header: 60px;
+  --dock: 5.25rem;
+  --gutter: clamp(1.25rem, 4.6vw, 5rem);
+  --sans: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; background: var(--bg); -webkit-text-size-adjust: 100%; scroll-padding: calc(var(--header) + 1.5rem) 0 calc(var(--dock) + 1rem); }
+html.is-locked { overflow: hidden; }
+body { margin: 0; overflow-x: clip; color: var(--text); font: 400 1rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, h4 { font-weight: 700; color: #fff; text-wrap: balance; overflow-wrap: break-word; }
+p { text-wrap: pretty; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+::selection { background: color-mix(in srgb, var(--gold) 35%, transparent); color: #fff; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* Places focus is sent to after a jump. They are not controls, so they get no ring. */
+[tabindex='-1']:focus-visible { outline: none; }
+main { position: relative; z-index: 1; outline: none; }
+mark { background: var(--gold); color: var(--code); padding: 0 0.12em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+
+/* The character background, with tube glass over it. Scanlines on real text only make it harder to read. */
+.field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.glass {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.16) 2px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.4) 100%);
+}
+.no-webgl :is(.field, .glass) { display: none; }
+
+/* Buttons */
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 48px; padding: 0.5rem 1.35rem; border: 1px solid var(--line); border-radius: 4px; background: var(--code); color: var(--text); font: 700 0.94rem/1.2 var(--mono); text-align: center; text-decoration: none; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.btn:hover { border-color: var(--gold); color: var(--gold); }
+.btn.is-solid { background: var(--gold); border-color: var(--gold); color: var(--code); }
+.btn.is-solid:hover { background: var(--bright); border-color: var(--bright); }
+.btn:disabled { opacity: 0.4; pointer-events: none; }
+.link { padding: 0.4rem 0; border: 0; background: none; color: var(--gold); text-align: left; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.link:hover { color: var(--bright); }
+.tags { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1.2rem 0 1.6rem; padding: 0; list-style: none; font: 500 0.82rem/1.9 var(--mono); color: var(--string); }
+
+/* Windows */
+.window { border: 1px solid var(--line); border-radius: 8px; background: var(--code); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 0, 0, 0.6); overflow: hidden; transition: border-color 0.25s; }
+.window:hover, .window:focus-within { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.window__bar { display: flex; align-items: center; gap: 1rem; height: 38px; padding: 0 0.9rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.window__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 0.8rem/1.4 var(--mono); color: var(--muted); }
+.window__body { padding: 1.15rem 1.35rem 1.25rem; }
+.dots { display: flex; }
+.dots button { width: 20px; height: 32px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.dots button::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--dot); opacity: 0.85; font: 800 10px/12px var(--mono); color: rgba(0, 0, 0, 0.75); text-align: center; }
+.dots .is-red { --dot: #ef5a52; }
+.dots .is-yellow { --dot: #e2b32e; }
+.dots .is-green { --dot: #35b356; }
+.dots:hover .is-red::before { content: '×'; }
+.dots:hover .is-yellow::before { content: '–'; }
+.dots:hover .is-green::before { content: '+'; }
+.window.is-max { position: fixed !important; inset: calc(var(--header) + 1rem) 1rem var(--dock) !important; z-index: 5; overflow: auto; min-height: 0 !important; }
+.window.is-min { min-height: 0 !important; }
+.window.is-min .window__bar { border-bottom: 0; }
+.reopen { font: 500 0.9rem var(--mono); color: var(--muted); padding: 1rem 0; }
+.reopen button { background: none; border: 0; color: var(--gold); text-decoration: underline; }
+
+/* Sections */
+.section { position: relative; padding: clamp(5rem, 10vw, 8.5rem) var(--gutter) 0; background: color-mix(in srgb, var(--bg) 66%, transparent); }
+.section:last-child { padding-bottom: clamp(4rem, 9vw, 8rem); }
+.path-title { margin: 0 0 clamp(1.4rem, 3vw, 2.4rem); font-size: min(clamp(3rem, 8.4vw, 7.6rem), 12.5vw); line-height: 0.9; letter-spacing: -0.055em; }
+.path-title span { position: relative; display: inline-block; padding: 0.06em 0.12em 0.2em 0; margin-bottom: -0.2em; clip-path: inset(0 100% 0 0); }
+.path-title.is-seen span { clip-path: none; animation: reveal calc(var(--n) * 48ms) steps(var(--n)) both; }
+.path-title i { font-style: normal; color: var(--gold); letter-spacing: -0.02em; margin-right: 0.04em; }
+.subhead { margin: clamp(3.5rem, 7vw, 6rem) 0 1.6rem; font-size: clamp(1.7rem, 3.2vw, 2.7rem); line-height: 1.05; letter-spacing: -0.035em; }
+.lead { max-width: 60ch; margin: 0 0 2.4rem; color: var(--muted); font-size: 1.12rem; }
+.lead a { color: var(--gold); text-underline-offset: 4px; }
+.note { margin: 1rem 0 0; font-size: 0.92rem; color: var(--muted); }
+
+/* Keeps the footer below the fold while a lazy page loads. */
+.page-loading { min-height: 100vh; }
+
+/* A project title travels from its window to the top of its case study. */
+::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.is-found { animation: found 1.6s ease-out; }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes found { 0%, 45% { box-shadow: 0 0 0 2px var(--gold), 0 0 70px color-mix(in srgb, var(--gold) 45%, transparent); } 100% { box-shadow: 0 0 0 2px transparent; } }
+
+@media (max-width: 51.25em) {
+  :root { --dock: 4.75rem; }
+  /* iOS zooms the page when a focused field is under 16px. */
+  input, textarea { font-size: max(16px, 1rem) !important; }
+}
+
+@media (pointer: coarse) {
+  .link { min-height: 44px; }
+  .window__bar { height: 44px; }
+  .dots button { width: 36px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* On its own: a browser that doesn't know these selectors drops the whole rule. */
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

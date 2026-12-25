@@ -1,0 +1,12 @@
+.section.lost { min-height: calc(100svh - var(--header)); padding-top: clamp(3rem, 8vh, 6rem); padding-bottom: 4rem; }
+.lost__cmd { margin: 0 0 1.6rem; font: 500 1rem/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.lost__cmd span { color: var(--gold); }
+.lost h1 { margin: 0 0 1.4rem; font-size: clamp(3rem, 9vw, 8rem); line-height: 0.9; letter-spacing: -0.055em; }
+.lost ul { margin: 0 calc(var(--gutter) * -1); padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.lost li { border-bottom: 1px solid var(--line); }
+.lost li a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 2rem; padding: 1.1rem var(--gutter); color: var(--muted); text-decoration: none; }
+.lost strong { font-size: clamp(1.7rem, 3.4vw, 2.8rem); line-height: 1.1; letter-spacing: -0.045em; color: #fff; }
+.lost i { font-style: normal; color: var(--gold); }
+.lost li a:hover, .lost li a:focus-visible { background: var(--gold); outline-color: #fff; outline-offset: -4px; }
+.lost li a:is(:hover, :focus-visible) :is(strong, span, i) { color: var(--code); }
+@media (max-width: 37.5em) { .lost li a { flex-direction: column; } }

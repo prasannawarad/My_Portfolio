@@ -1,16 +1,20 @@
 export const stackColumns = [
   {
+    id: 'stack-4',
+    title: 'Languages & Backend',
+    items: ['Python', 'SQL', 'TypeScript', 'R', 'React', 'Bash', 'FastAPI', 'Flask', 'Node.js', 'Express', 'Docker', 'GitHub Actions'],
+  },
+  {
     id: 'stack-0',
-    icon: 'smart_toy',
     title: 'Agentic AI & LLM',
     items: [
-      'RAG (Retrieval-Augmented Generation)',
-      'Hybrid Search (BM25 + Vector)',
+      'RAG',
+      'Hybrid Search',
       'Reciprocal Rank Fusion',
-      'MMR Retrieval',
-      'RAGAS Evaluation',
+      'MMR',
+      'RAGAS',
       'LangChain',
-      'MCP (Model Context Protocol)',
+      'MCP',
       'FastMCP',
       'n8n',
       'Groq',
@@ -20,7 +24,6 @@ export const stackColumns = [
   },
   {
     id: 'stack-1',
-    icon: 'schema',
     title: 'Data Engineering',
     items: [
       'ETL / ELT',
@@ -37,7 +40,6 @@ export const stackColumns = [
   },
   {
     id: 'stack-2',
-    icon: 'code',
     title: 'ML & Statistics',
     items: [
       'scikit-learn',
@@ -45,32 +47,13 @@ export const stackColumns = [
       'Pandas',
       'NumPy',
       'Classification',
-      'Model Evaluation (F1, ROC-AUC)',
+      'Model Evaluation',
       'DeepFace & MediaPipe',
     ],
   },
   {
     id: 'stack-3',
-    icon: 'visibility',
     title: 'Databases & Cloud',
-    items: ['PostgreSQL', 'pgvector', 'ChromaDB', 'Pinecone', 'Supabase', 'Snowflake', 'Databricks Lakebase', 'AWS (S3, Lambda, RDS)'],
-  },
-  {
-    id: 'stack-4',
-    icon: 'database',
-    title: 'Languages & Backend',
-    items: ['Python', 'SQL (Advanced)', 'TypeScript', 'R', 'React', 'Bash', 'FastAPI', 'Flask', 'Node.js', 'Express', 'Docker', 'GitHub Actions'],
-  },
-  {
-    id: 'stack-5',
-    icon: 'verified_user',
-    title: 'Certifications & Domain',
-    items: [
-      'SnowPro Core',
-      'The Rise of the AI Data Engineer — DataExpert.io',
-      'Graduate Certificate: Business Analytics & Data Mining',
-      'Salesforce AI Associate',
-      'HIPAA Awareness',
-    ],
+    items: ['PostgreSQL', 'pgvector', 'ChromaDB', 'Pinecone', 'Supabase', 'Snowflake', 'Databricks Lakebase', 'AWS'],
   },
 ];

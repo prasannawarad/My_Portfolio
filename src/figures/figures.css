@@ -1,0 +1,4 @@
+/* What the three figures share. */
+.question { margin: 0 0 1.2rem; font-size: 1.1rem; line-height: 1.4; font-weight: 500; color: #fff; }
+.note button { margin: -0.7rem -0.3rem; padding: 0.7rem 0.3rem; border: 0; background: none; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.is-full .question { max-width: 34ch; margin-bottom: 1.8rem; font-size: clamp(1.3rem, 2.3vw, 1.8rem); line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }

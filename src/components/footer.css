@@ -1,0 +1,8 @@
+.site-footer { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 4rem; padding: 3rem var(--gutter) calc(var(--dock) + 2.5rem); background: var(--code); border-top: 1px solid var(--line); color: var(--muted); }
+.site-footer h2 { margin: 0 0 0.5rem; font-size: 1.15rem; letter-spacing: -0.02em; color: #fff; }
+.site-footer p { margin: 0; max-width: 62ch; }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: -0.6rem 0 0; padding: 0; list-style: none; }
+.site-footer a { display: inline-block; padding: 0.6rem 0; color: var(--text); text-underline-offset: 4px; }
+.site-footer a:hover { color: var(--gold); }
+.site-footer__name { grid-column: 1 / -1; font-size: 0.9rem; }
+@media (max-width: 51.25em) { .site-footer { grid-template-columns: minmax(0, 1fr); } }

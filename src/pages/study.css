@@ -1,0 +1,58 @@
+.study [tabindex='-1'] { outline: none; }
+
+/* First screen: what it is, why it's interesting, and how it works. */
+.study__head { padding-top: 1.1rem; }
+.study__back { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font: 500 0.9rem/1 var(--mono); color: var(--gold); text-decoration: none; }
+.study__back:hover { color: var(--bright); }
+.study h1 { margin: 0.5rem 0 0; font-size: min(clamp(2.7rem, calc(138vw / var(--length)), 7.6rem), 13vw); line-height: 0.92; letter-spacing: -0.055em; }
+.study__pitch { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 clamp(2rem, 6vw, 6rem); margin-top: 1.4rem; }
+.study__sum { margin: 0; font-size: clamp(1.3rem, 1.75vw, 1.7rem); line-height: 1.25; letter-spacing: -0.02em; font-weight: 500; text-wrap: balance; color: var(--gold); }
+.study__why { margin: 0; max-width: 52ch; font-size: 1.08rem; line-height: 1.5; color: var(--text); }
+.study__pitch .actions { margin-top: 1.3rem; }
+.study__pitch .tags { margin: 1.1rem 0 0; }
+.study__system { padding-top: clamp(2.2rem, 5vh, 3.2rem); }
+
+/* The rest of the page, with its contents alongside. */
+.section.study__body { padding-bottom: clamp(5rem, 9vw, 8rem); }
+.study__body { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); }
+.contents { position: sticky; top: calc(var(--header) + 2.5rem); align-self: start; font: 500 0.88rem/1.4 var(--mono); color: var(--muted); }
+.contents p { margin: 0 0 0.3rem; color: var(--text); }
+.contents ul { margin: 0; padding: 0; list-style: none; }
+.contents li { position: relative; padding-left: 1.9rem; }
+.contents li::before { content: ''; position: absolute; left: 0.35rem; top: 0; bottom: 0; border-left: 1px solid #3a636d; }
+.contents li::after { content: ''; position: absolute; left: 0.35rem; top: 1.15rem; width: 1rem; border-top: 1px solid #3a636d; }
+.contents li:last-child::before { bottom: auto; height: 1.15rem; }
+.contents button { padding: 0.55rem 0; border: 0; background: none; text-align: left; transition: color 0.15s; }
+.contents button:hover, .contents [aria-current] { color: var(--gold); }
+.study__parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(5rem, 9vw, 8rem); }
+.study h2 { margin: 0 0 1.5rem; font-size: clamp(2.1rem, 4.4vw, 4rem); line-height: 0.98; letter-spacing: -0.045em; }
+.study__parts > section > p { max-width: 62ch; margin: 1.3rem 0 0; font-size: 1.12rem; color: var(--muted); }
+.study__parts > section > h2 + p { max-width: 40ch; margin: 0; font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.4; letter-spacing: -0.015em; color: var(--text); }
+.study__figure { margin-top: 2.2rem; }
+.study__figure .window__body { padding: clamp(1.2rem, 3vw, 2.6rem); }
+.study__image { display: block; margin-top: 1.75rem; }
+.study__image img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.study__results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 2.6rem 0 0; }
+.study__results > div { padding-top: 1.1rem; border-top: 2px solid var(--gold); }
+.study__results dt { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; letter-spacing: -0.05em; font-weight: 700; color: var(--gold); }
+.study__results dd { margin: 0.7rem 0 0; line-height: 1.45; color: var(--text); }
+
+.study__next { position: relative; display: grid; gap: 0.5rem; padding: clamp(3rem, 7vw, 5.5rem) var(--gutter); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 66%, transparent); color: var(--muted); text-decoration: none; transition: background 0.15s, color 0.15s; }
+.study__next span { font: 500 0.9rem/1.4 var(--mono); color: var(--gold); }
+.study__next strong { font-size: clamp(2.4rem, 7vw, 6.4rem); line-height: 0.95; letter-spacing: -0.055em; color: #fff; }
+.study__next em { margin-top: 0.5rem; font-style: normal; font-size: 1.12rem; }
+.study__next:hover, .study__next:focus-visible { background: var(--gold); color: var(--code); }
+.study__next:is(:hover, :focus-visible) :is(span, strong) { color: var(--code); }
+.study__next:focus-visible { outline-color: #fff; outline-offset: -6px; }
+
+@media (max-width: 68.75em) {
+  .study__body { grid-template-columns: minmax(0, 1fr); }
+  .contents { display: none; }
+}
+@media (max-width: 51.25em) {
+  .study__pitch { grid-template-columns: minmax(0, 1fr); }
+  .study__why { margin-top: 1rem; }
+}
+@media (max-width: 37.5em) {
+  .study__results { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+}
