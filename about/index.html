@@ -7,14 +7,14 @@
     <title>About Prasanna Warad</title>
 
     <!-- Static SEO defaults for crawlers that don't run JavaScript; scripts/build-pages.mjs rewrites these per route. -->
-    <meta name="description" content="From power to data to AI, and a job that needs all three. How I work, and what I do away from it." />
+    <meta name="description" content="From power to data to AI. How I work, and what I do away from it." />
     <link rel="canonical" href="https://prasannawarad.com/about/" />
 
     <meta property="og:title" content="About Prasanna Warad" />
-    <meta property="og:description" content="From power to data to AI, and a job that needs all three. How I work, and what I do away from it." />
+    <meta property="og:description" content="From power to data to AI. How I work, and what I do away from it." />
     <meta property="og:url" content="https://prasannawarad.com/about/" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://prasannawarad.com/og-image.jpg" />
+    <meta property="og:image" content="https://prasannawarad.com/og-image-2.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Prasanna Warad" />
@@ -22,8 +22,8 @@
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="About Prasanna Warad" />
-    <meta name="twitter:description" content="From power to data to AI, and a job that needs all three. How I work, and what I do away from it." />
-    <meta name="twitter:image" content="https://prasannawarad.com/og-image.jpg" />
+    <meta name="twitter:description" content="From power to data to AI. How I work, and what I do away from it." />
+    <meta name="twitter:image" content="https://prasannawarad.com/og-image-2.jpg" />
 
     <script type="application/ld+json">
       {
@@ -31,7 +31,7 @@
         "@type": "Person",
         "name": "Prasanna Kailash Warad",
         "url": "https://prasannawarad.com",
-        "image": "https://prasannawarad.com/og-image.jpg",
+        "image": "https://prasannawarad.com/og-image-2.jpg",
         "jobTitle": "Software Developer",
         "affiliation": { "@type": "Organization", "name": "Florida Power & Light" },
         "email": "mailto:waradprasanna@gmail.com",
@@ -64,14 +64,14 @@
       }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- The two fonts, declared in src/styles/base.css. Google's own stylesheet held back the whole page whenever it was slow. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2" />
     <link rel="preload" as="image" href="/assets/portrait-4vnrQv6l.webp" type="image/webp" fetchpriority="high" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&display=swap"
-    />
     <script type="text/javascript">
+      if (/\/index\.html$/.test(location.pathname)) {
+        history.replaceState(null, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash);
+      }
       // Decode the redirected URL from `public/404.html` back into a normal path.
       // https://github.com/rafgraph/spa-github-pages
       (function (l) {
@@ -87,10 +87,16 @@
         }
       })(window.location);
     </script>
-    <script type="module" crossorigin src="/assets/index-DFz2c-UX.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DwNVsJFc.css">
+    <script type="module" crossorigin src="/assets/index-UFNVv0o2.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-B3hnmb0-.css">
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="margin: 3rem 1.5rem; font: 1.1rem/1.6 sans-serif; color: #e2e8f0">
+        I’m Prasanna Warad, a software developer at FPL and a data and AI engineer, open to new roles. This site needs JavaScript, but
+        <a style="color: #d4af37" href="/resume.pdf">my resume</a> doesn’t, and neither does <a style="color: #d4af37" href="mailto:waradprasanna@gmail.com">email</a>.
+      </p>
+    </noscript>
   </body>
 </html>
