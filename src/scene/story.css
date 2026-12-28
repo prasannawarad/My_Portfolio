@@ -1,11 +1,11 @@
-/* How I got here: one block of characters, pinned while its four chapters scroll by. */
+/* How I got here: one block of characters, pinned while its five chapters scroll by. */
 .story { position: relative; background: var(--code); }
 .story h3 { margin: 0; font-size: clamp(1.7rem, 3.3vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; }
 .story p { margin: 0; }
 .story__when { font: 500 0.88rem/1.4 var(--mono); color: var(--gold); }
 .story__text { max-width: 56ch; color: var(--text); font-size: 1.08rem; line-height: 1.5; }
 
-.story__track { height: 330vh; }
+.story__track { height: 372vh; }
 .story__stage { position: sticky; top: var(--header); height: calc(100svh - var(--header)); display: grid; grid-template-rows: minmax(0, 1fr) auto auto; padding-bottom: var(--dock); }
 .story__stage canvas { display: block; width: 100%; height: 100%; min-height: 0; }
 
@@ -26,13 +26,20 @@
 .story__copy article { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0.5rem 3rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 .story__copy .is-active { opacity: 1; pointer-events: auto; }
 .story__copy .story__text { grid-area: 1 / 2 / 3; }
+.story__copy .story__invite { grid-area: 3 / 2; }
+.story__invite { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+.story__invite .link { display: inline-flex; align-items: center; min-height: 32px; padding: 0; font: 700 0.95rem/1.2 var(--mono); }
 
-/* Without the scroll: the same four chapters as a list (see Story.jsx). */
-.story__list { padding: clamp(4rem, 8vw, 7rem) var(--gutter) 0; }
+@media (pointer: coarse) { .story__invite .link { min-height: 44px; } }
+
+/* Without the scroll: the same chapters as a list (see Story.jsx). */
+.story__list { padding: clamp(4rem, 8vw, 7rem) var(--gutter) 3.5rem; }
 .story__list h2 { margin: 0 0 2.5rem; font-size: clamp(2.4rem, 6vw, 5rem); line-height: 0.95; letter-spacing: -0.045em; }
 .story__list ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem clamp(2rem, 5vw, 5rem); }
 .story__list canvas { display: block; width: 100%; height: auto; aspect-ratio: 2; margin-bottom: 1.4rem; border-block: 1px solid var(--line); }
 .story__list h3 { margin: 0.5rem 0 0.8rem; }
+.story__list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.story__list li:last-child:nth-child(odd) canvas { aspect-ratio: 4; }
 
 @media (max-width: 51.25em) {
   .story__bar { flex-wrap: wrap; justify-content: space-between; }
@@ -40,6 +47,7 @@
   .story__bar button { min-height: 44px; }
   .story__copy { padding-block: min(1rem, 1.6svh) 0.6rem; }
   .story__copy article { display: block; }
+  .story__invite { column-gap: 1rem; }
   .story h3 { margin: 0.35rem 0 0.5rem; font-size: clamp(1.45rem, 6.6vw, 2.2rem); }
   /* Smaller on short phones, to leave the picture some room. */
   .story__text { font-size: clamp(0.9rem, 2.6svh, 1rem); line-height: 1.45; }

@@ -222,9 +222,10 @@ export function startBlock(canvas, { grids }) {
     block.draw({ from, to, mix, time, pointer });
   };
 
-  const onScreen = new IntersectionObserver(([entry]) => {
+  const onScreen = new IntersectionObserver((entries) => {
+    // Changes can arrive several at once, oldest first, so only the last says how things are now.
     // isIntersecting is also true for a canvas that only touches the edge of the screen.
-    visible = entry.intersectionRatio > 0;
+    visible = entries.at(-1).intersectionRatio > 0;
     if (visible && !frame) frame = requestAnimationFrame(tick);
   }, { threshold: [0, 0.01] });
   const onResize = new ResizeObserver(() => {

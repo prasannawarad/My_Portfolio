@@ -35,6 +35,19 @@ function allowedOrigin(request, env) {
   return origin && isKnown ? origin : null;
 }
 
+/**
+ * What the rate limit counts by: the whole IPv4 address, but only the first half of an IPv6 one. A home
+ * connection owns every address in that half, so counting full addresses would never stop anybody.
+ */
+export function visitorKey(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail = ''] = ip.split('::');
+  const start = head ? head.split(':') : [];
+  const end = tail ? tail.split(':') : [];
+  const zeros = Array(Math.max(0, 8 - start.length - end.length)).fill('0');
+  return [...start, ...zeros, ...end].slice(0, 4).join(':');
+}
+
 function cors(origin) {
   return {
     'Access-Control-Allow-Origin': origin,
@@ -374,7 +387,7 @@ export default {
     }
 
     // 10 questions a minute per visitor, counted by Cloudflare (see wrangler.toml).
-    const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+    const visitor = visitorKey(request.headers.get('CF-Connecting-IP') ?? 'unknown');
     const { success } = await env.RATE_LIMITER.limit({ key: visitor });
     if (!success) return jsonError(origin, 429, 'Too many requests. Please wait a moment.');
 

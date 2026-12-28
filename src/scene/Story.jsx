@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { next } from '../data/experience';
 import { scrollToId } from '../utils/scroll';
 import useMediaQuery from '../utils/useMediaQuery';
 import usePhone from '../utils/usePhone';
@@ -12,11 +14,17 @@ import './story.css';
 /** Every way to lay out exactly 19,000 characters that suits some screen. */
 const GRIDS = [[380, 50], [250, 76], [200, 95], [190, 100], [152, 125], [125, 152], [100, 190]];
 
-const chapterText = ({ when, title, text }) => (
+const chapterText = ({ when, title, text, invites }) => (
   <>
     <p className="story__when">{when}</p>
     <h3>{title}</h3>
     <p className="story__text">{text}</p>
+    {invites ? (
+      <p className="story__invite">
+        <a className="link" href={next.href}>Email me about a role</a>
+        <Link className="link" to="/resume">My resume</Link>
+      </p>
+    ) : null}
   </>
 );
 
@@ -44,7 +52,7 @@ function StoryList() {
   );
 }
 
-/** One block of characters, pinned while the page scrolls through the four chapters. */
+/** One block of characters, pinned while the page scrolls through the chapters. */
 function StoryScroll() {
   const track = useRef(null);
   const stage = useRef(null);
@@ -99,7 +107,7 @@ function StoryScroll() {
         </div>
         <div className="story__copy">
           {chapters.map((chapter, index) => (
-            <article key={chapter.label} className={index === active ? 'is-active' : ''}>
+            <article key={chapter.label} className={index === active ? 'is-active' : ''} onFocus={() => index !== active && goTo(chapter)}>
               {chapterText(chapter)}
             </article>
           ))}

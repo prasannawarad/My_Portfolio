@@ -87,17 +87,17 @@
 
 /* On phones the closed chat is a round button, and the open one is the whole screen with the page behind it locked (see utils/overlay.js). */
 @media (max-width: 51.25em), (max-height: 35em) {
-  .dock { inset-block-end: max(16px, env(safe-area-inset-bottom)); padding: 0 16px; }
+  .dock { inset-block-end: max(16px, env(safe-area-inset-bottom)); padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
   .dock:not(.is-open) .dock__box { width: auto; border-radius: 99px; box-shadow: 0 0 26px color-mix(in srgb, var(--gold) 32%, transparent), 0 8px 28px 4px rgba(0, 0, 0, 0.7); }
   .dock:not(.is-open) .dock__bar { height: 3.5rem; background: color-mix(in srgb, var(--gold) 15%, var(--code)); }
   .dock:not(.is-open) .chat-field { display: none; }
   .dock__toggle { gap: 0; padding: 0 0.87rem; border-radius: 99px; }
   .dock__toggle .icon { font-size: 1.6rem; }
-  .dock__toggle span { max-width: 6rem; margin: 0 0.3rem 0 0.6rem; overflow: hidden; transition: max-width 0.3s, margin 0.3s, opacity 0.2s; }
+  .dock__toggle span { max-width: 6rem; margin: 0 0.3rem 0 0.6rem; overflow: hidden; line-height: 1.35; transition: max-width 0.3s, margin 0.3s, opacity 0.2s; }
   .dock.is-slim .dock__toggle span { max-width: 0; margin: 0; opacity: 0; }
   .chat-field__send { width: 46px; padding: 0; }
   .chat-field__send span { display: none; }
-  .dock.is-open { inset: 0; z-index: 60; height: 100dvh; padding: 0; }
+  .dock.is-open { inset: 0; z-index: 60; height: 100dvh; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); background: var(--code); }
   .dock.is-open .dock__box { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; }
   .dock.is-open .window__bar { height: calc(3.25rem + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
   .dock.is-open .dots { display: none; }
@@ -105,6 +105,11 @@
   .dock.is-open .chat-field input { padding-left: 1.15rem; }
   .dock.is-open .dock__bar { height: calc(3.75rem + var(--safe-bottom, env(safe-area-inset-bottom))); padding-bottom: var(--safe-bottom, env(safe-area-inset-bottom)); }
   .chat-panel { padding: 1.2rem 1.15rem 1.4rem; }
+}
+/* On its side with the keyboard up there is hardly any height, and the field must stay whole. */
+@media (max-height: 30em) and (pointer: coarse) {
+  .dock.is-open .window__bar { height: calc(44px + env(safe-area-inset-top)); }
+  .chat-panel { padding-block: 0.5rem; }
 }
 /* Very large text: the icon alone, no bigger than a thumb, so it doesn't cover what it sits on. */
 @media (max-width: 18em) {

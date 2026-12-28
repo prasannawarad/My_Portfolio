@@ -5,7 +5,7 @@ import FlowDiagram from '../components/FlowDiagram';
 import Icon from '../components/Icon';
 import Window from '../components/Window';
 import { FIGURES } from '../figures';
-import { caseStudies, demoNote, getCaseStudy } from '../data/caseStudies.js';
+import { caseStudies, demoNote, getCaseStudy, homeId, isLive } from '../data/caseStudies.js';
 import { scrollToId } from '../utils/scroll';
 import NotFound from './NotFound';
 import './study.css';
@@ -54,16 +54,16 @@ function Study({ study }) {
   return (
     <article className="study">
       <header className="section study__head">
-        <Link className="study__back" to="/" state={{ target: `w-${study.slug}` }}><Icon name="back" /> All projects</Link>
+        <Link className="study__back" to="/" state={{ target: homeId(study) }}><Icon name="back" /> All projects</Link>
         <h1 style={{ '--length': study.title.length, viewTransitionName: `title-${study.slug}` }}>{study.title}</h1>
         <div className="study__pitch">
           <p className="study__sum">{study.summary}</p>
           <p className="study__why">{study.teaser}</p>
           <div className="actions">
-            {study.liveUrl && !study.demoOffline ? (
+            {isLive(study) ? (
               <a className="btn is-solid" href={study.liveUrl} target="_blank" rel="noopener noreferrer">Open the app</a>
             ) : null}
-            <a className="btn is-solid" href={study.codeUrl} target="_blank" rel="noopener noreferrer">Code on GitHub <Icon name="external" /></a>
+            <a className={isLive(study) ? 'btn' : 'btn is-solid'} href={study.codeUrl} target="_blank" rel="noopener noreferrer">Code on GitHub <Icon name="external" /></a>
           </div>
           {status ? <p className="note">{status}</p> : null}
           <ul className="tags" aria-label="Built with">{study.stack.map((name) => <li key={name}>{name}</li>)}</ul>

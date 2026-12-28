@@ -1,4 +1,4 @@
-import { caseStudies } from '../data/caseStudies.js';
+import { caseStudies, homeId, isLive } from '../data/caseStudies.js';
 import { bio, experience } from '../data/experience.js';
 import { projects } from '../data/projects.js';
 import { escapeRegExp } from '../utils/search.js';
@@ -27,10 +27,11 @@ const namesOf = (title) => [title, title.replace(/ (AI|Pro)$/, '')];
 const caseStudyThings = caseStudies.map((item) => ({
   title: item.title,
   names: namesOf(item.title),
-  target: `w-${item.slug}`,
+  target: homeId(item),
   link: { label: `How ${item.title} works`, to: `/work/${item.slug}` },
   note: item.summary,
   text: `${item.summary} ${item.teaser}`,
+  live: isLive(item) ? item.liveUrl : null,
   code: item.codeUrl,
 }));
 
@@ -41,12 +42,13 @@ const projectThings = projects.map((item) => ({
   link: { label: `See ${item.title}`, target: `p-${item.id}` },
   note: item.description,
   text: [item.description, item.award && `${item.award}.`].filter(Boolean).join(' '),
+  live: isLive(item) ? item.liveUrl : null,
   code: item.projectUrl,
 }));
 
 const ALIASES = { 'exp-0': ['FPL', 'Florida Power & Light', 'Florida Power and Light'], 'exp-1': ['Cloud BC'], 'exp-4': ['HCL'] };
 
-/** "HCLTech, for Dollar General" answers to both names. */
+/** "HCLTech, for Dollar General" answers to both names, and a link to it says the client's. */
 const jobThings = experience
   .filter((item) => item.category === 'technical')
   .map((item) => {
@@ -55,7 +57,7 @@ const jobThings = experience
       title: item.company,
       names: [...names, ...(ALIASES[item.id] ?? [])],
       target: `x-${item.id}`,
-      link: { label: `My job at ${names[0]}`, target: `x-${item.id}` },
+      link: { label: names[1] ? `My work for ${names[1].replace(/ \(.*/, '')}` : `My job at ${names[0]}`, target: `x-${item.id}` },
       note: item.role,
       text: [`${item.role}, ${item.company}. ${item.summary}`, item.note].filter(Boolean).join('\n\n'),
       results: item.results,

@@ -3,13 +3,17 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 import { normalizePath } from '../config/routeMeta.js';
 import { reveal, scrollToIdWhenReady, SECTION_IDS } from '../utils/scroll';
 
+/** Several links can lead to the same page (the resume has three), so a followed link is remembered by its place among them. */
+const linksTo = (href) => [...document.querySelectorAll(`#main a[href="${CSS.escape(href)}"]`)];
+
 /** Pages render a moment after the URL changes, so wait until this one is tall enough. */
 function restore({ top, followed }, attempts = 40) {
   requestAnimationFrame(() => {
     window.scrollTo({ top, behavior: 'instant' });
     if (Math.abs(window.scrollY - top) > 2 && attempts > 0) restore({ top, followed }, attempts - 1);
     else if (followed) {
-      const link = document.querySelector(`#main a[href="${CSS.escape(followed)}"]`);
+      const links = linksTo(followed.href);
+      const link = links[followed.nth] ?? links[0];
       if (link) reveal(link);
       link?.focus({ preventScroll: true });
     }
@@ -119,7 +123,9 @@ function ScrollManager() {
     // Back should return the keyboard to the link that was followed, as it does on an ordinary site.
     const onClick = ({ target: clicked }) => {
       const link = clicked.closest('#main a[href^="/"]');
-      if (link) save(link.getAttribute('href'));
+      if (!link) return;
+      const href = link.getAttribute('href');
+      save({ href, nth: linksTo(href).indexOf(link) });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('click', onClick, { capture: true });
@@ -141,6 +147,8 @@ function ScrollManager() {
     }
     if (!isOnHome) {
       window.scrollTo({ top: 0, behavior: 'instant' });
+      // A new page starts from its top for a keyboard or screen reader too.
+      if (type !== 'POP') document.getElementById('main')?.focus({ preventScroll: true });
       return undefined;
     }
     const behavior = cameFromHome && type !== 'POP' ? 'smooth' : 'instant';

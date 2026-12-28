@@ -19,7 +19,7 @@ function HeroChat() {
     if (!node) return undefined;
     const { top, height } = node.getBoundingClientRect();
     setHeroVisible(height > 0 && top < window.innerHeight);
-    const observer = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting), { threshold: 0.35 });
+    const observer = new IntersectionObserver((entries) => setHeroVisible(entries.at(-1).isIntersecting), { threshold: 0.35 });
     observer.observe(node);
     return () => {
       observer.disconnect();

@@ -37,7 +37,7 @@
 .study__results dt { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; letter-spacing: -0.05em; font-weight: 700; color: var(--gold); }
 .study__results dd { margin: 0.7rem 0 0; line-height: 1.45; color: var(--text); }
 
-.study__next { position: relative; display: grid; gap: 0.5rem; padding: clamp(3rem, 7vw, 5.5rem) var(--gutter); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 66%, transparent); color: var(--muted); text-decoration: none; transition: background 0.15s, color 0.15s; }
+.study__next { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding: clamp(3rem, 7vw, 5.5rem) var(--gutter); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 66%, transparent); color: var(--muted); text-decoration: none; transition: background 0.15s, color 0.15s; }
 .study__next span { font: 500 0.9rem/1.4 var(--mono); color: var(--gold); }
 .study__next strong { font-size: clamp(2.4rem, 7vw, 6.4rem); line-height: 0.95; letter-spacing: -0.055em; color: #fff; }
 .study__next em { margin-top: 0.5rem; font-style: normal; font-size: 1.12rem; }

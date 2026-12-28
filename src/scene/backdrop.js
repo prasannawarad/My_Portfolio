@@ -105,7 +105,8 @@ export function startBackdrop(canvas) {
       setUp();
       if (!field) throw new Error('WebGL2 is not available');
       // Phones may drop the drawing context while the page is in the background.
-      on(canvas, 'webglcontextlost', (event) => event.preventDefault());
+      // The browser only gives it back if this event is prevented, which a passive listener can't do.
+      canvas.addEventListener('webglcontextlost', (event) => event.preventDefault(), { signal: listeners.signal });
       on(canvas, 'webglcontextrestored', setUp);
       on(window, 'pointermove', (event) => {
         if (event.pointerType !== 'mouse') return;

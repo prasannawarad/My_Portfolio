@@ -20,9 +20,13 @@ function Window({ title, name, id = undefined, className = '', style = undefined
 
   useEffect(() => {
     if (state !== 'max') return undefined;
-    const onKey = (event) => event.key === 'Escape' && setState('open');
+    // One Escape closes one thing: the chat first, if it's open over this window.
+    const onKey = (event) => {
+      const isForChat = event.defaultPrevented || document.querySelector('.dock.is-open');
+      if (event.key === 'Escape' && !isForChat) setState('open');
+    };
     window.addEventListener('keydown', onKey);
-    const covered = [];
+    const covered = [document.querySelector('.site-footer')];
     for (let node = box.current; node.id !== 'main'; node = node.parentElement) {
       covered.push(...[...node.parentElement.children].filter((sibling) => sibling !== node));
     }

@@ -1,7 +1,7 @@
 /** Runs the real worker with stand-ins for Gemini, Groq and Cloudflare's rate limiter. */
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import worker from '../worker/src/index.js';
+import worker, { visitorKey } from '../worker/src/index.js';
 
 const SITE = 'https://prasannawarad.com';
 const encoder = new TextEncoder();
@@ -101,6 +101,16 @@ test('a visitor over the rate limit is refused before any provider is called', a
   const { status, calls } = await ask({ gemini: geminiSays('Hi'), groq: groqSays('Hi'), underLimit: false });
   assert.equal(status, 429);
   assert.equal(calls.length, 0);
+});
+
+test('the rate limit counts a whole home connection, not each of its IPv6 addresses', () => {
+  assert.equal(visitorKey('203.0.113.7'), '203.0.113.7');
+  const home = visitorKey('2001:db8:1:2:aaaa:bbbb:cccc:1');
+  assert.equal(visitorKey('2001:db8:1:2::9'), home);
+  assert.equal(visitorKey('2001:db8:1:2:ffff::'), home);
+  assert.notEqual(visitorKey('2001:db8:1:3::9'), home);
+  assert.equal(visitorKey('2001:db8::1'), '2001:db8:0:0');
+  assert.equal(visitorKey('::1'), '0:0:0:0');
 });
 
 test('malformed requests are refused', async () => {

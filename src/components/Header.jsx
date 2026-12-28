@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { normalizePath } from '../config/routeMeta.js';
-import { bio } from '../data/experience';
+import { bio, next } from '../data/experience';
 import { useOverlay } from '../utils/overlay';
 import { SECTION_IDS } from '../utils/scroll';
 import './header.css';
@@ -36,12 +36,17 @@ function Header() {
   const pathname = normalizePath(useLocation().pathname);
   const current = useCurrentSection(pathname);
   const [open, setOpen] = useState(false);
+  const menu = useRef(null);
   const close = () => setOpen(false);
   useOverlay(open, { behind: '#main, .site-footer, .dock', close });
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (event) => event.key === 'Escape' && close();
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return;
+      close();
+      menu.current.focus();
+    };
     window.addEventListener('keydown', onKey);
     // Turning a phone sideways can bring in the wide layout, which has no menu to close.
     const wide = window.matchMedia('(min-width: 51.3em)');
@@ -55,10 +60,13 @@ function Header() {
   return (
     <header className={`site-header ${open ? 'is-open' : ''}`}>
       <a className="skip" href="#main">Skip to content</a>
-      <Link to="/" className="site-header__name" replace={open} onClick={close}>
-        <span aria-hidden="true">❯</span> {bio.shortName}
-      </Link>
-      <button type="button" className="site-header__menu" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen(!open)}>
+      <div className="site-header__who">
+        <Link to="/" className="site-header__name" replace={open} onClick={close}>
+          <span aria-hidden="true">❯</span> {bio.shortName}
+        </Link>
+        <Link to="/contact" className="site-header__next" replace={open} onClick={close}>{next.status}</Link>
+      </div>
+      <button ref={menu} type="button" className="site-header__menu" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen(!open)}>
         {open ? 'Close' : 'Menu'}
       </button>
       <nav id="site-nav" aria-label="Main">

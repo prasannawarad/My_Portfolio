@@ -1,4 +1,4 @@
-import { caseStudies } from '../data/caseStudies.js';
+import { caseStudies, homeId } from '../data/caseStudies.js';
 import { certifications, education, experience } from '../data/experience.js';
 import { projects } from '../data/projects.js';
 
@@ -7,10 +7,10 @@ import { projects } from '../data/projects.js';
  * hybrid search). Each was checked against that project's repo or the resume bullet on 2026-12-24.
  */
 const ALSO = {
+  'sec-filing-intelligence': 'RAG, RAGAS evaluation, MMR retrieval, Python, GitHub Actions',
   ragbase: 'RAG, hybrid search, reciprocal rank fusion, PostgreSQL, GitHub Actions',
   'market-research-copilot': 'ETL, pandas, data modeling, Python, SQL',
   'codelens-ai': 'PostgreSQL, Docker, GitHub Actions',
-  'home-9': 'RAG, RAGAS evaluation, MMR retrieval, Python, GitHub Actions',
   'home-8': 'TypeScript, Supabase',
   'incident-room': 'React',
   'home-4': 'pandas, NumPy, classification',
@@ -23,16 +23,18 @@ const also = (id) => (ALSO[id] ? [`Uses ${ALSO[id]}`] : []);
 /** One searchable record per thing on the page. `target` is the element id to jump to. */
 const RECORDS = [
   ...caseStudies.map((item) => ({
-    target: `w-${item.slug}`,
+    target: homeId(item),
     name: item.title,
     lines: [
       item.summary,
       item.teaser,
+      item.demoIntro,
+      item.scores?.label,
       item.stack.join(', '),
       ...item.lanes.flatMap((lane) => lane.steps.flat().map((step) => `${step.name}: ${step.note}`)),
-      ...item.sections.flatMap((section) => section.body),
+      ...item.sections.flatMap((section) => [...section.body, ...(section.results ?? []).map((result) => `${result.value} ${result.text}`)]),
       ...also(item.slug),
-    ],
+    ].filter(Boolean),
   })),
   ...projects.map((item) => ({
     target: `p-${item.id}`,
@@ -59,11 +61,11 @@ const RECORDS = [
 export const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * Whole words only, so "R" doesn't match every line. One-letter terms are case-sensitive too.
+ * Whole words only, so "R" doesn't match every line, or the R in "R&D". One-letter terms are case-sensitive too.
  * Captures the character before the word, then the word. (Safari before 16.4 has no lookbehind.)
  */
 export const matcher = (term) =>
-  new RegExp(`(^|[^A-Za-z0-9])(${escapeRegExp(term)})(?![A-Za-z0-9])`, term.length === 1 ? '' : 'i');
+  new RegExp(`(^|[^A-Za-z0-9])(${escapeRegExp(term)})(?!&?[A-Za-z0-9])`, term.length === 1 ? '' : 'i');
 
 export function search(term) {
   const pattern = matcher(term);

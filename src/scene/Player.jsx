@@ -9,7 +9,7 @@ import './player.css';
 function useCentered(ref) {
   const [centered, setCentered] = useState(false);
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setCentered(entry.isIntersecting), { rootMargin: '-45% 0px' });
+    const observer = new IntersectionObserver((entries) => setCentered(entries.at(-1).isIntersecting), { rootMargin: '-45% 0px' });
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [ref]);

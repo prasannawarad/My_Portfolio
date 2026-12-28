@@ -4,12 +4,12 @@ export const bio = {
   name: 'Prasanna Kailash Warad',
   shortName: 'Prasanna Warad',
   headline: 'I build software, data pipelines, and the AI that runs on them.',
-  now: 'I’m a software developer in West Palm Beach, building new apps for power delivery at FPL (Florida Power & Light).',
+  now: 'Software developer at FPL (Florida Power & Light), and a data and AI engineer. I build new power delivery apps around a lot of electrical data, and I’m open to what’s next.',
   location: 'West Palm Beach, Florida',
   /** Shown on the first screen after the years of experience: what a recruiter looks for first. */
   facts: ['MS, UT Dallas', 'Python, SQL, Spark, React'],
   summary:
-    'Software developer and data and AI engineer. I have built retail data pipelines, AI hiring workflows and retrieval systems, and I now build new power delivery apps at FPL.',
+    'I’m a software developer at FPL, and a data and AI engineer. Before this I built an AI hiring system at Cloud BC Labs, and worked on data pipelines for Dollar General.',
   phone: '469-766-7241',
   email: 'waradprasanna@gmail.com',
   linkedin: 'https://www.linkedin.com/in/prasannawarad',
@@ -17,7 +17,18 @@ export const bio = {
   siteRepo: 'https://github.com/prasannawarad/My_Portfolio',
 };
 
-/** `rail` is how the row is drawn on the experience timeline, which reads like a git history. */
+/** What comes after the current job. Everywhere the site says it, it uses these words. */
+export const next = {
+  status: 'open to new roles',
+  text: 'I’m open to new full-time roles in data and AI.',
+  href: `mailto:${bio.email}?subject=${encodeURIComponent('A data or AI role')}`,
+};
+
+/**
+ * `rail` is how the row is drawn on the experience timeline, which reads like a git history. Jobs done
+ * for a client are written "employer, for client", which the chat relies on. `during` puts a role inside
+ * the degree it was held alongside.
+ */
 export const experience = [
   {
     id: 'exp-0',
@@ -40,7 +51,7 @@ export const experience = [
   },
   {
     id: 'exp-1',
-    rail: 'main',
+    rail: 'trunk',
     duration: '2025-10 — 2026-05',
     company: 'Cloud BC Labs',
     place: 'Reston, VA',
@@ -52,17 +63,17 @@ export const experience = [
       { value: '6', text: 'containers in one Docker Compose deployment, on a self-hosted server' },
     ],
     points: [
-      'Automated the hand-offs with n8n and a Groq LLM: a new job description writes its own role-specific questions and emails the candidates.',
+      'Automated the hand-offs with n8n and a Groq LLM: each new job description leads to role-specific questions and emails to the candidates.',
       'Connected DeepFace for identity, Groq for scoring, Whisper for transcription and MediaPipe for proctoring, with nobody moving files between them.',
       'Designed the PostgreSQL schema from scratch, so every score, flag and decision can be traced.',
-      'Built the FastAPI, Flask and Node.js/Express APIs, with JWT sign-in, behind the React dashboard.',
+      'Built the FastAPI, Flask and Node.js/Express REST APIs, with JWT sign-in, behind the React dashboard.',
     ],
     current: false,
     category: 'technical',
   },
   {
     id: 'exp-2',
-    rail: 'side',
+    during: 'edu-1',
     duration: '2025-01 — 2025-10',
     company: 'The University of Texas at Dallas',
     role: 'Student Services & Operations Manager',
@@ -74,7 +85,7 @@ export const experience = [
   },
   {
     id: 'exp-3',
-    rail: 'side',
+    during: 'edu-1',
     duration: '2025-01 — 2025-09',
     company: 'UTD Infinity Lions Club',
     team: 'student organization',
@@ -101,7 +112,7 @@ export const experience = [
     points: [
       'Tuned the pipelines with partition pruning and query caching, across an analytics stack serving 19,000+ stores.',
       'Checked transaction records with Python and SQL anomaly detection, and fixed the data gaps that made inventory forecasts less accurate.',
-      'Built a model with scikit-learn and PyTorch that reads AWS system logs and flags what is likely to fail before it does.',
+      'Trained a downtime forecasting model with scikit-learn on AWS CloudWatch logs, to flag what is likely to fail before it does.',
     ],
     current: false,
     category: 'technical',
@@ -119,7 +130,7 @@ export const education = [
     degree: 'Master of Science, Information Technology & Management',
     institution: 'The University of Texas at Dallas',
     duration: '2024-08 — 2026-05',
-    distinction: 'Dean\'s Excellence Scholar',
+    distinction: 'Dean’s Excellence Scholar',
     extra: 'Graduate Certificate: Business Analytics & Data Mining',
     gpa: '3.88/4.0',
   },

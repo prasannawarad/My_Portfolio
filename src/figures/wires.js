@@ -124,8 +124,8 @@ export function startWires(canvas, track, { still }) {
 
   const resizer = new ResizeObserver(measure);
   resizer.observe(track);
-  const watcher = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const watcher = new IntersectionObserver((entries) => {
+    visible = entries.at(-1).isIntersecting;
     run();
   });
   watcher.observe(track);

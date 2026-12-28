@@ -1,21 +1,13 @@
 /**
- * Everything outside the three case studies (those live in caseStudies.js).
+ * The projects without a case study (the others live in caseStudies.js).
  * Ranked strongest first. Keep worker/src/prompt.js in sync: the chatbot's AI only knows that copy.
  */
 export const projects = [
   {
-    id: 'home-9',
-    title: 'SEC Filing Intelligence',
-    description:
-      'Cited answers from the annual reports of eight companies. My own test showed it was reliable on one company (0.92 faithfulness) and shaky on several (0.52), so each company now gets its own search.',
-    tags: ['LangChain', 'Pinecone + ChromaDB', 'RAGAS', 'FastAPI'],
-    projectUrl: 'https://github.com/prasannawarad/sec-rag-intel',
-  },
-  {
     id: 'incident-room',
     title: 'Incident Room',
     description:
-      'A live timeline everyone in an outage writes to together. Afterwards it drafts the postmortem, and any source the AI made up is thrown out before it’s saved.',
+      'A live timeline everyone in an outage writes to together. Afterwards it drafts the postmortem, and any source the AI made up is thrown out before it’s saved. The app asks you to sign in.',
     tags: ['TypeScript', 'React', 'DeepSpace SDK', 'Claude Code'],
     projectUrl: 'https://github.com/prasannawarad/incident-room',
     liveUrl: 'https://incident-room-pw.app.space',
@@ -29,7 +21,7 @@ export const projects = [
     award: '5th place, Goldman Sachs / UTD hackathon',
     projectUrl: 'https://github.com/prasannawarad/InvestIQ',
     liveUrl: 'https://invest-iq-kuber.netlify.app',
-    demoOffline: true, // sign-in needs its Supabase project, which was unreachable on 2026-12-24
+    demoOffline: true, // sign-in needs its Supabase project, which was unreachable on 2026-12-27
   },
   {
     id: 'home-14',
@@ -61,6 +53,7 @@ export const projects = [
     tags: ['React', 'Gemini', 'In-browser SQL', 'Plotly'],
     projectUrl: 'https://github.com/prasannawarad/DataDoc_AI',
     liveUrl: 'https://datadocai.netlify.app/',
+    demoOffline: true, // the page loads, but its AI needs the repo linked in Netlify with GEMINI_API_KEY (checked 2026-12-27)
   },
   {
     id: 'home-15',

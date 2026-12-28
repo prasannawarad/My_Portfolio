@@ -4,6 +4,9 @@
  * text gets the roomier phone layout instead of a cut-off desktop one.
  */
 
+/* Variable fonts, basic Latin only. The addresses are repeated in index.html, which starts loading them early. */
+@font-face { font-family: 'Space Grotesk'; font-weight: 400 700; font-display: swap; src: url('https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 500 800; font-display: swap; src: url('https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2') format('woff2'); }
 /* Arial stretched to the size of Space Grotesk, so lines don't rewrap when the real font arrives. */
 @font-face { font-family: 'Space Grotesk Fallback'; font-weight: 400 500; src: local('Arial'), local('Roboto'); size-adjust: 109.4%; ascent-override: 90%; descent-override: 26.7%; }
 @font-face { font-family: 'Space Grotesk Fallback'; font-weight: 700; src: local('Arial Bold'), local('Roboto Bold'); size-adjust: 102.2%; ascent-override: 96.3%; descent-override: 28.6%; }
@@ -20,7 +23,8 @@
   --bright: #fff3c4;
   --header: 60px;
   --dock: 5.25rem;
-  --gutter: clamp(1.25rem, 4.6vw, 5rem);
+  /* Never narrower than the notch or island of a phone on its side. */
+  --gutter: max(clamp(1.25rem, 4.6vw, 5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --sans: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
   --mono: 'JetBrains Mono', monospace;
   color-scheme: dark;
@@ -74,7 +78,7 @@ mark { background: var(--gold); color: var(--code); padding: 0 0.12em; }
 .window__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 0.8rem/1.4 var(--mono); color: var(--muted); }
 .window__body { padding: 1.15rem 1.35rem 1.25rem; }
 .dots { display: flex; }
-.dots button { width: 20px; height: 32px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.dots button { width: 24px; height: 32px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
 .dots button::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--dot); opacity: 0.85; font: 800 10px/12px var(--mono); color: rgba(0, 0, 0, 0.75); text-align: center; }
 .dots .is-red { --dot: #ef5a52; }
 .dots .is-yellow { --dot: #e2b32e; }
@@ -87,6 +91,13 @@ mark { background: var(--gold); color: var(--code); padding: 0 0.12em; }
 .window.is-min .window__bar { border-bottom: 0; }
 .reopen { font: 500 0.9rem var(--mono); color: var(--muted); padding: 1rem 0; }
 .reopen button { background: none; border: 0; color: var(--gold); text-decoration: underline; }
+
+/* Windows high-contrast mode drops background colours, so what only colour showed needs its own again. */
+@media (forced-colors: active) {
+  .dots button::before, .search__hits i, .scores dd::before, input[type='range'] { forced-color-adjust: none; }
+  .dots button::before { opacity: 1; }
+  [aria-pressed='true'], .tabs__bar [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 
 /* Slides side by side, one at a time (see useDeck in utils/swipe.js). */
 .deck { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }

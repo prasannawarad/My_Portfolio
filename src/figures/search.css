@@ -1,0 +1,37 @@
+.search canvas { display: block; width: 100%; height: clamp(250px, 38vh, 350px); border-bottom: 1px solid #3a636d; }
+.search .question { min-height: 2.8em; margin-bottom: 0.4rem; }
+.search__towers { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; font: 500 0.74rem/1 var(--mono); color: var(--muted); text-align: center; }
+.search__towers li { padding: 0.5rem 0 0; transition: color 0.3s; }
+.search__towers .is-hit { color: var(--gold); font-weight: 700; }
+.search__hits { display: flex; justify-content: center; gap: 2px; height: 8px; margin-top: 0.4rem; }
+.search__hits i { width: 5px; background: var(--gold); }
+
+.search__modes { display: flex; margin-top: 0.7rem; }
+.search__modes button { flex: 1 1 0; min-height: 44px; padding: 0 0.4rem; border: 0; border-bottom: 2px solid var(--line); background: none; font: 700 0.88rem/1.2 var(--mono); color: var(--muted); transition: color 0.15s, border-color 0.15s; }
+.search__modes button:hover { color: var(--text); }
+.search__modes button[aria-pressed='true'] { color: var(--gold); border-color: var(--gold); }
+.search__out { margin: 0.9rem 0 0; color: #fff; }
+.search__more { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.search__more button { min-height: 36px; padding: 0.3rem 0.8rem; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); font: 500 0.82rem/1.2 var(--mono); color: var(--text); }
+.search__more button:hover { border-color: var(--gold); }
+.search__more button[aria-pressed='true'] { border-color: var(--gold); color: var(--gold); }
+.search .note { margin-top: 0.8rem; }
+
+.search__passages { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 0.1rem 1.5rem; min-height: 6.6rem; align-content: start; margin: 1rem 0 0; padding: 0; list-style: none; font: 500 0.84rem/1.9 var(--mono); color: var(--string); }
+.search__passages b { display: inline-block; width: 6ch; color: var(--gold); }
+
+.search.is-full canvas { height: clamp(300px, 52vh, 480px); }
+.search.is-full .search__towers { font-size: 0.88rem; }
+.search.is-full .search__out { font-size: 1.12rem; }
+.search.is-brief canvas { height: 200px; }
+.search.is-brief .question { min-height: 0; }
+.search.is-brief .search__out { min-height: 3em; }
+@media (max-width: 37.5em) {
+  .search__towers, .search.is-full .search__towers { font-size: min(0.66rem, 3.2vw); letter-spacing: -0.03em; }
+  .search.is-full canvas { height: 260px; }
+  .search__hits i { width: 4px; }
+  .search__passages { min-height: 12rem; }
+}
+@media (pointer: coarse) {
+  .search__more button { min-height: 44px; }
+}

@@ -22,7 +22,9 @@ function ChatDock() {
   const isSmallScreen = useMediaQuery('(max-width: 51.25em), (max-height: 35em)');
   const hasMouse = useMediaQuery('(hover: hover)');
   const isAway = heroVisible && !open;
-  const { question, typed } = useTypedExamples(EXAMPLES, !open && !isAway && !isSmallScreen);
+  // A placeholder that keeps changing under the cursor is noise in a screen reader.
+  const [hasFocus, setHasFocus] = useState(false);
+  const { question, typed } = useTypedExamples(EXAMPLES, !open && !isAway && !isSmallScreen && !hasFocus);
   const isScrolled = useScrolledAway();
   const isFullScreen = open && isSmallScreen;
   useFitAboveKeyboard(dock, isFullScreen);
@@ -30,7 +32,10 @@ function ChatDock() {
 
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape' && open) {
+        event.preventDefault(); // Tells a full-screen window underneath that this Escape is used up.
+        setOpen(false);
+      }
       const isTyping = event.target.closest?.('input, textarea, select, [contenteditable]');
       if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || isTyping) return;
       if (dock.current.inert && !isAway) return; // The phone menu is open over it.
@@ -40,7 +45,7 @@ function ChatDock() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isAway, setOpen]);
+  }, [isAway, open, setOpen]);
 
   // Focus moves into the chat when it opens and back to where it was when it closes. On touch
   // screens it goes to the panel, not the field, so the keyboard doesn't cover the suggestions.
@@ -63,7 +68,7 @@ function ChatDock() {
   }, [open, hasMouse]);
 
   return (
-    <div ref={dock} className={`dock ${open ? 'is-open' : ''} ${isBig ? 'is-big' : ''} ${isAway ? 'is-away' : ''} ${isScrolled ? 'is-slim' : ''}`} inert={isAway ? '' : undefined}>
+    <div ref={dock} onFocus={() => setHasFocus(true)} onBlur={() => setHasFocus(false)} className={`dock ${open ? 'is-open' : ''} ${isBig ? 'is-big' : ''} ${isAway ? 'is-away' : ''} ${isScrolled ? 'is-slim' : ''}`} inert={isAway ? '' : undefined}>
       <div className="dock__box window" role={isFullScreen ? 'dialog' : 'region'} aria-modal={isFullScreen || undefined} aria-label="Chat with Prasanna’s AI">
         {open ? <ChatPanel isBig={isBig} onResize={() => setIsBig(!isBig)} /> : null}
         <div className="dock__bar">

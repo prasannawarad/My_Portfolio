@@ -5,7 +5,6 @@ import 'react-pdf/dist/Page/TextLayer.css';
 import pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import Icon from '../components/Icon';
 import { bio } from '../data/experience';
-import { useGoTo } from '../utils/scroll';
 import './resume.css';
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -15,7 +14,6 @@ const FILE_NAME = 'Prasanna_Warad_Resume.pdf';
 const ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
 
 function Resume() {
-  const goTo = useGoTo();
   const desk = useRef(null);
   const growth = useRef(1);
   const [width, setWidth] = useState(0);
@@ -59,10 +57,6 @@ function Resume() {
           <a className="btn is-solid" href={PDF_URL} download={FILE_NAME}><Icon name="down" /> Download PDF</a>
           <a className="btn" href={PDF_URL} target="_blank" rel="noopener noreferrer">Open PDF</a>
         </div>
-        <p className="resume__new">
-          I’m updating this PDF, so where it differs from this website, go by the website. It doesn’t have my newest job yet: Software Developer at FPL (Florida Power &amp; Light).{' '}
-          <button type="button" className="link" onClick={() => goTo('x-exp-0')}>Read about it here</button>
-        </p>
       </header>
 
       <div className="window">

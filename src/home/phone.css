@@ -33,7 +33,7 @@
   .ls.is-folded li:is(:hover, :focus-within) { background: none; }
   .ls.is-folded li:is(:hover, :focus-within) :is(strong, em) { color: #fff; }
   .ls.is-folded li:is(:hover, :focus-within) em { color: var(--gold); }
-  .ls.is-folded li:is(:hover, :focus-within) .ls__tags { color: var(--string); }
+  .ls.is-folded li:is(:hover, :focus-within) :is(.ls__tags, .ls__badge) { color: var(--string); }
   .ls.is-folded li:is(:hover, :focus-within) .ls__what { color: var(--muted); }
   .ls.is-folded [open] { background: color-mix(in srgb, var(--code) 70%, transparent); }
 
@@ -41,7 +41,6 @@
   .commit { grid-template-columns: 46px minmax(0, 1fr); padding-bottom: 1.9rem; }
   .rail { margin-bottom: -1.9rem; }
   .commit h3 { font-size: 1.25rem; }
-  .commit.is-side h3 { font-size: 1.08rem; }
   .commit__org { margin: 0.15rem 0 0.4rem; font-size: 0.95rem; line-height: 1.4; }
   .commit__body > p:not(.commit__org), .commit__does { font-size: 0.95rem; line-height: 1.5; }
   .commit > details { grid-column: 2; }
@@ -84,6 +83,8 @@
   .principles .link { margin-top: auto; }
 
   .contact .email { font-size: min(9.6vw, 3rem); }
+  .mail { margin-top: 1.4rem; }
+  .mail a { padding-inline: 0.8rem; font-size: 0.88rem; }
 }
 /* On its side: the words of a project on the left, its figure on the right. */
 @media (min-width: 37.5em) and (max-height: 30em) and (pointer: coarse) {
@@ -95,10 +96,11 @@
 
 /*
  * The first screen, held upright, on a phone or tablet. The portrait gets whatever height the words
- * leave, and the words start below the chin, so neither ever covers the other.
+ * leave, and the words start below the chin, so neither ever covers the other. The 27.4rem is how tall the
+ * words, the buttons and the chat button's row are: measure it again if the words here get longer.
  */
 @media (max-width: 51.25em) and (orientation: portrait) {
-  .hero { --head: clamp(min(8.5rem, 42vw), 100svh - var(--header) - 23.4rem, 62vw); padding: calc(var(--head) + 1.9rem) var(--gutter) max(1rem, env(safe-area-inset-bottom)); }
+  .hero { --head: clamp(6rem, 100svh - var(--header) - 27.4rem, 62vw); padding: calc(var(--head) + 1.9rem) var(--gutter) max(1rem, env(safe-area-inset-bottom)); }
   /* In the photo the head is 28.2% of the height, starting 7.1% down. */
   .portrait { --w: calc(var(--head) * 2.78); top: calc(1.3rem - var(--head) * 0.252); left: calc(50% - var(--w) * 0.485); }
   .hero__copy { display: flex; flex-direction: column; }
@@ -115,7 +117,6 @@
   .hero__copy > .hero__facts { order: 1; display: block; min-height: 3.6rem; max-width: calc(100% - 10.4rem); margin-top: 0.9rem; font-size: 0.75rem; line-height: 1.45; }
 }
 @media (max-width: 22.5em) and (orientation: portrait) {
-  .hero { --head: clamp(min(7rem, 42vw), 100svh - var(--header) - 23.4rem, 62vw); }
   .hero__line { font-size: 1.1rem; }
   .hero__copy > .hero__now { font-size: 0.92rem; }
 }
@@ -131,4 +132,5 @@
   .commit > details { grid-column: 1; }
   .story .player__bars { flex-wrap: wrap; }
   .story .player__bars button { flex-basis: 40%; }
+  .hero__copy > .hero__facts { max-width: calc(100% - 84px); }
 }

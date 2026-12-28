@@ -1,5 +1,5 @@
 /** How they got here, in one breath. The story scene tells it at length, so only the chat uses this. */
-export const journey = 'I learned how power moves, then how data moves, then how to put AI to work. My job now needs all three.';
+export const journey = 'I learned how power moves, then how data moves, then how to put AI to work. Now I use all three, and I’m open to what’s next.';
 
 const builtWithClaude = 'I built this site with Claude as my junior engineer. I set the direction and decided what shipped.';
 /** Shown in the footer. */
@@ -27,7 +27,7 @@ export const interests = [
 export const principles = [
   {
     title: 'People first',
-    text: 'I sit down with the people who will use it before I build anything, to learn what slows them down.',
+    text: 'I sit down with the people who will use the software before I build anything, to learn what slows them down.',
     link: { target: 'x-exp-0', label: 'See my current job' },
   },
   {
@@ -37,12 +37,12 @@ export const principles = [
   },
   {
     title: 'Show the source',
-    text: 'Answers come with their sources, and I measure whether they’re true.',
-    link: { target: 'p-home-9', label: 'See how I tested one' },
+    text: 'Answers come with their sources, and I test whether those sources back them up.',
+    link: { target: 'w-sec-filing-intelligence', label: 'See how I tested one' },
   },
   {
     title: 'Math first, then AI',
-    text: 'Reproducible math works out the numbers. The AI explains them.',
-    link: { target: 'w-market-research-copilot', label: 'See it in my stock agent' },
+    text: 'In my stock agent, Spark works out the numbers and the AI only explains them.',
+    link: { target: 'w-market-research-copilot', label: 'See how it runs' },
   },
 ];

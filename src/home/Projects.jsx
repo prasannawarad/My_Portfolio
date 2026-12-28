@@ -1,19 +1,22 @@
 import PropTypes from 'prop-types';
-import { Fragment, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
 import SectionTitle from '../components/SectionTitle';
 import Window from '../components/Window';
-import { caseStudies, demoNote } from '../data/caseStudies';
+import { caseStudies, demoNote, homeId, isLive } from '../data/caseStudies';
 import { projects } from '../data/projects';
 import { FIGURES } from '../figures';
 import { pageTop } from '../utils/scroll';
 import { useDeck } from '../utils/swipe';
 import usePhone from '../utils/usePhone';
 
-const isLive = (item) => item.liveUrl && !item.demoOffline;
-/** Apps anyone can use without signing in, named in the introduction whenever they are live. */
-const OPEN_NOW = projects.filter((item) => isLive(item) && ['home-1', 'home-2'].includes(item.id));
+const FEATURED = caseStudies.filter((item) => item.featured);
+/** Everything else, with the case studies that aren't featured first. */
+const MORE = [
+  ...caseStudies.filter((item) => !item.featured).map((item) => ({ ...item, id: item.slug, tags: item.stack, projectUrl: item.codeUrl })),
+  ...projects,
+];
 
 const laneNames = (lane) => lane.steps.map((step) => (Array.isArray(step) ? `[${step.map((part) => part.name).join(' + ')}]` : step.name));
 
@@ -46,9 +49,19 @@ function Buttons({ item }) {
   return (
     <div className="actions">
       <Link className="btn is-solid" to={`/work/${item.slug}`} viewTransition>How it works</Link>
-      <a className="btn" href={item.codeUrl} target="_blank" rel="noopener noreferrer">Code</a>
       {isLive(item) ? <a className="btn" href={item.liveUrl} target="_blank" rel="noopener noreferrer">Open the app</a> : null}
+      <a className="btn" href={item.codeUrl} target="_blank" rel="noopener noreferrer">Code</a>
     </div>
+  );
+}
+
+/** How a project did in its own test, as bars of 25 blocks. */
+function Scores({ label, rows }) {
+  return (
+    <figure className="scores">
+      <figcaption>{label}</figcaption>
+      <dl>{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd style={{ '--score': value }}>{value.toFixed(2)}</dd></div>)}</dl>
+    </figure>
   );
 }
 
@@ -57,17 +70,18 @@ function Windows() {
   const stack = useMeasuredWindows();
   return (
     <div ref={stack} className="stack" onFocus={uncover}>
-      {caseStudies.map((item, index) => {
+      {FEATURED.map((item, index) => {
         const Figure = FIGURES[item.demo];
         const lane = item.lanes.at(-1);
         const status = demoNote(item);
         return (
-          <Window key={item.slug} id={`w-${item.slug}`} title={`~/projects/${item.slug}`} name={item.title} className="work" style={{ '--i': index }}>
+          <Window key={item.slug} id={homeId(item)} title={`~/projects/${item.slug}`} name={item.title} className="work" style={{ '--i': index }}>
             <div className="work__copy">
               <h3 style={{ viewTransitionName: `title-${item.slug}` }}>{item.title}</h3>
               <p className="work__sum">{item.summary}</p>
               <p>{item.teaser}</p>
               <ul className="tags" aria-label="Built with">{item.stack.map((name) => <li key={name}>{name}</li>)}</ul>
+              {item.scores ? <Scores {...item.scores} /> : null}
               <Buttons item={item} />
               {status ? <p className="note">{status}</p> : null}
             </div>
@@ -88,15 +102,15 @@ function Tabs() {
   return (
     <div className="window tabs">
       <nav className="tabs__bar" aria-label="Featured projects">
-        {caseStudies.map((item, i) => (
+        {FEATURED.map((item, i) => (
           <button key={item.slug} type="button" aria-current={i === index ? 'true' : undefined} onClick={() => goTo(i)}>{item.tab}</button>
         ))}
       </nav>
       <div {...track}>
-        {caseStudies.map((item) => {
+        {FEATURED.map((item) => {
           const Figure = FIGURES[item.demo];
           return (
-            <article key={item.slug} id={`w-${item.slug}`} className="tabs__page" aria-label={item.title}>
+            <article key={item.slug} id={homeId(item)} className="tabs__page" aria-label={item.title}>
               <h3 style={{ viewTransitionName: `title-${item.slug}` }}>{item.title}</h3>
               <p className="work__sum">{item.summary}</p>
               <Figure brief />
@@ -116,7 +130,7 @@ const What = ({ item }) => <span className="ls__what">{item.description}{item.aw
 function MoreProjects({ folded }) {
   return (
     <ul className={`ls ${folded ? 'is-folded' : ''}`}>
-      {projects.map((item) => (
+      {MORE.map((item) => (
         <li key={item.id} id={`p-${item.id}`}>
           {folded ? (
             <details>
@@ -130,6 +144,7 @@ function MoreProjects({ folded }) {
                 <What item={item} />
                 <div className="actions">
                   {isLive(item) ? <a className="btn is-solid" href={item.liveUrl} target="_blank" rel="noopener noreferrer">Open the app</a> : null}
+                  {item.slug ? <Link className="btn is-solid" to={`/work/${item.slug}`}>How it works</Link> : null}
                   <a className="btn" href={item.projectUrl} target="_blank" rel="noopener noreferrer">Code</a>
                 </div>
               </div>
@@ -142,8 +157,9 @@ function MoreProjects({ folded }) {
                 <Tags item={item} />
               </a>
               {isLive(item) ? (
-                <a className="ls__live" href={item.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${item.title}`}>Try it</a>
+                <a className="ls__live" href={item.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`Live app: ${item.title}`}>Live app</a>
               ) : null}
+              {item.slug ? <Link className="ls__live" to={`/work/${item.slug}`} aria-label={`How ${item.title} works`}>How it works</Link> : null}
             </>
           )}
         </li>
@@ -156,6 +172,7 @@ const itemShape = { item: PropTypes.object.isRequired };
 Buttons.propTypes = itemShape;
 Tags.propTypes = itemShape;
 What.propTypes = itemShape;
+Scores.propTypes = { label: PropTypes.string.isRequired, rows: PropTypes.array.isRequired };
 MoreProjects.propTypes = { folded: PropTypes.bool.isRequired };
 
 function Projects() {
@@ -163,18 +180,11 @@ function Projects() {
   return (
     <section id="projects" className="section">
       <SectionTitle>projects</SectionTitle>
-      <p className="lead">
-        Three I’d show you first. The figures work, so go ahead and touch them.
-        {OPEN_NOW.length ? ' For a live app, open ' : null}
-        {OPEN_NOW.map((item, i) => (
-          <Fragment key={item.id}>{i ? ' or ' : null}<a href={item.liveUrl} target="_blank" rel="noopener noreferrer">{item.title}</a></Fragment>
-        ))}
-        {OPEN_NOW.length ? '.' : null}
-      </p>
+      <p className="lead">Three I’d show you first. The figures are interactive, so go ahead and play with them.</p>
       {isPhone ? <Tabs /> : <Windows />}
 
       <h3 id="more-projects" className="subhead">More projects</h3>
-      <p className="note ls__note">{isPhone ? 'Tap one to see what it does.' : 'Each one opens its code on GitHub.'}</p>
+      <p className="note ls__note">{isPhone ? 'Tap one to see what it does.' : 'Each one opens its code on GitHub. The buttons go to the app itself or to how it works.'}</p>
       <MoreProjects folded={isPhone} />
     </section>
   );

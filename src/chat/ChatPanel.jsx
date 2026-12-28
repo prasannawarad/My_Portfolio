@@ -55,7 +55,7 @@ function ChatPanel({ isBig, onResize }) {
         </span>
       </ChatBar>
       <div className="chat-panel" id="chat-panel" tabIndex={-1} {...log}>
-        <p className="chat-panel__intro">This is an AI version of me. It knows my work, my projects and what I do for fun, and it can get things wrong.</p>
+        <p className="chat-panel__intro">This is an AI version of me. It knows my work, my projects and what I do for fun, and it can get things wrong. Questions this page can’t answer go to Google Gemini or Groq, so please leave out anything private.</p>
         <ul className="chat-panel__ideas" aria-label="Questions to start with">
           {SUGGESTIONS.map((question) => (
             <li key={question}><button type="button" onClick={() => send(question)}>{question}</button></li>

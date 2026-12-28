@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 /** Title bar with three working buttons. Same look as components/Window.jsx, but the chat decides what they do. */
 function ChatBar({ title, red, yellow, green, children = null }) {
   return (
-    <header className="window__bar">
+    <div className="window__bar">
       <span className="dots">
         <button type="button" className="is-red" aria-label={red.label} title={red.label} onClick={red.onClick} />
         <button type="button" className="is-yellow" aria-label={yellow.label} title={yellow.label} onClick={yellow.onClick} />
@@ -11,7 +11,7 @@ function ChatBar({ title, red, yellow, green, children = null }) {
       </span>
       <span className="window__title">{title}</span>
       {children}
-    </header>
+    </div>
   );
 }
 

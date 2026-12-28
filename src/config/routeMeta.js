@@ -11,7 +11,7 @@ export const SITE_URL = 'https://prasannawarad.com';
 export const HOME_META = {
   title: 'Prasanna Warad, Software Developer and Data & AI Engineer',
   description:
-    'I build software, data pipelines, and the AI that runs on them. Currently a software developer in West Palm Beach, building new apps for power delivery at FPL (Florida Power & Light).',
+    'Software developer at FPL, and a data and AI engineer in West Palm Beach. I build software, data pipelines, and the AI that runs on them. Open to new roles.',
 };
 
 export const NOT_FOUND_META = {
@@ -24,7 +24,7 @@ export const routeMeta = {
   '/projects': {
     title: 'Projects by Prasanna Warad',
     description:
-      'Three systems explained in detail (RAGBase, Market Research Copilot and CodeLens AI), plus more software, data and AI projects.',
+      'Four systems explained in detail (SEC Filing Intelligence, Market Research Copilot, RAGBase and CodeLens AI), plus more software, data and AI projects.',
   },
   '/experience': {
     title: 'Experience: Prasanna Warad',
@@ -33,15 +33,15 @@ export const routeMeta = {
   },
   '/about': {
     title: 'About Prasanna Warad',
-    description: 'From power to data to AI, and a job that needs all three. How I work, and what I do away from it.',
+    description: 'From power to data to AI. How I work, and what I do away from it.',
   },
   '/contact': {
     title: 'Contact Prasanna Warad',
-    description: 'Email, LinkedIn, GitHub and phone for Prasanna Warad, software developer and data and AI engineer.',
+    description: 'Email, LinkedIn, GitHub and phone for Prasanna Warad, data and AI engineer.',
   },
   '/resume': {
     title: 'Resume: Prasanna Warad',
-    description: 'View or download the resume of Prasanna Warad, software developer and data and AI engineer.',
+    description: 'View or download the resume of Prasanna Warad, data and AI engineer.',
   },
   ...Object.fromEntries(
     caseStudies.map((study) => [
