@@ -105,7 +105,7 @@ Credit Risk Modeling [credit-risk-default-prediction]: predicting defaults on 25
 
 CardioRisk [CardioRisk]: predicting heart disease from 319K+ CDC health records in R, comparing three classifiers and two clustering methods. Naive Bayes did best at 0.79 AUC with 87.1% accuracy. The decision tree had higher accuracy, 91.4%, at 0.50 AUC, which means it had learned nothing.
 
-This site [My_Portfolio]: built with Claude as my junior engineer; I set the direction and decided what shipped. The portrait is drawn live from text characters. This chat runs on a Cloudflare Worker, with Gemini first and Groq as backup.
+This site [My_Portfolio]: built with Claude as my junior engineer; I set the direction and decided what shipped. The portrait is drawn live from text characters. This chat runs on a Cloudflare Worker, with Gemini first and Groq as backup. Visitors can also speak their question, and Whisper on Groq turns it into text.
 
 ## Skills
 AI: RAG, hybrid search, reciprocal rank fusion, MMR retrieval, RAGAS, LangChain, MCP, FastMCP, n8n, Groq, Gemini, Whisper.

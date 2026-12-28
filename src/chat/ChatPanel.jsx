@@ -1,11 +1,12 @@
 import PropTypes from 'prop-types';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon';
 import { SUGGESTIONS } from './answers';
 import ChatBar from './ChatBar';
 import ChatLink from './ChatLink';
 import { useChatbot } from './context';
 import Entry from './Entry';
+import { canRecord } from './useVoice';
 
 /** Keeps the latest question in view, until the visitor scrolls by wheel, touch or keyboard. */
 function useFollowLatest(entries) {
@@ -35,6 +36,7 @@ function ChatPanel({ isBig, onResize }) {
   const { entries, setOpen, clear, send } = useChatbot();
   const log = useFollowLatest(entries);
   const close = () => setOpen(false);
+  const [hasMic] = useState(canRecord);
   // "Start over" removes itself, so focus needs somewhere to go.
   const startOver = () => {
     clear();
@@ -55,7 +57,7 @@ function ChatPanel({ isBig, onResize }) {
         </span>
       </ChatBar>
       <div className="chat-panel" id="chat-panel" tabIndex={-1} {...log}>
-        <p className="chat-panel__intro">This is an AI version of me. It knows my work, my projects and what I do for fun, and it can get things wrong. Questions this page can’t answer go to Google Gemini or Groq, so please leave out anything private.</p>
+        <p className="chat-panel__intro">This is an AI version of me. It knows my work, my projects and what I do for fun, and it can get things wrong. Questions this page can’t answer go to Google Gemini or Groq, so please leave out anything private.{hasMic ? ' If you speak, Groq turns the recording into text. I don’t keep it.' : ''}</p>
         <ul className="chat-panel__ideas" aria-label="Questions to start with">
           {SUGGESTIONS.map((question) => (
             <li key={question}><button type="button" onClick={() => send(question)}>{question}</button></li>

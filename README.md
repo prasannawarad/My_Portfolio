@@ -57,7 +57,7 @@ wrangler dev
 wrangler deploy
 ```
 
-Keys live only in Wrangler secrets. The worker refuses browser requests from any site but this one and `localhost`, and limits each visitor to about 10 questions a minute. Neither stops a determined script, which can fake its origin, so the real ceiling is the providers' free quotas. Nothing secret is in the prompt.
+Keys live only in Wrangler secrets. The worker refuses browser requests from any site but this one and `localhost`, and limits each visitor to about 10 questions and 5 recordings a minute. Recordings (`/api/transcribe`, 20 seconds at most) go to Whisper on Groq and are never stored. Neither stops a determined script, which can fake its origin, so the real ceiling is the providers' free quotas. Nothing secret is in the prompt.
 
 ## Deploy
 

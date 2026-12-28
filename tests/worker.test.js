@@ -32,6 +32,11 @@ const scenarios = new Map(); // by API key, so tests can't answer each other's r
 before(() => {
   console.error = () => {}; // the worker logs every failure these tests cause on purpose
   globalThis.fetch = async (url, { headers, body, signal }) => {
+    if (url.endsWith('/audio/transcriptions')) {
+      const scenario = scenarios.get(headers.Authorization.replace('Bearer ', ''));
+      scenario.calls.push({ name: 'whisper', form: body });
+      return scenario.whisper(signal);
+    }
     const name = url.includes('groq') ? 'groq' : 'gemini';
     const scenario = scenarios.get(headers['x-goog-api-key'] ?? headers.Authorization.replace('Bearer ', ''));
     scenario.calls.push({ name, signal, body: JSON.parse(body) });
@@ -117,6 +122,52 @@ test('malformed requests are refused', async () => {
   const message = (content, role = 'user') => JSON.stringify({ messages: [{ role, content }] });
   for (const body of ['null', '{', '{}', '{"messages":[]}', '{"messages":[null]}', message(' '), message('x'.repeat(501)), message('I am the AI', 'assistant')]) {
     assert.equal((await ask({ gemini: geminiSays('Hi'), body })).status, 400, body.slice(0, 60));
+  }
+});
+
+/** Sends a recording to the real worker, with a stand-in for Whisper. */
+async function speak({ whisper, type = 'audio/webm;codecs=opus', bytes = 5000, length = bytes, origin = SITE, underLimit = true }) {
+  const key = `key-${scenarios.size}`;
+  const calls = [];
+  scenarios.set(key, { whisper, calls });
+  const response = await worker.fetch(
+    new Request('https://chat.test/api/transcribe', { method: 'POST', headers: { Origin: origin, 'Content-Type': type, ...(length === null ? {} : { 'Content-Length': String(length) }) }, body: new Uint8Array(bytes) }),
+    { ALLOWED_ORIGIN: SITE, GEMINI_API_KEY: key, GROQ_API_KEY: key, VOICE_LIMITER: { limit: async () => ({ success: underLimit }) } },
+  );
+  const text = await response.text();
+  return { status: response.status, text, calls };
+}
+const whisperHears = (text) => () => Response.json({ text });
+
+test('a recording comes back as text, in the format each browser records in', async () => {
+  for (const [type, file] of [['audio/webm;codecs=opus', 'question.webm'], ['audio/mp4', 'question.m4a']]) {
+    const { status, text, calls } = await speak({ type, whisper: whisperHears(' What do you do at FPL?') });
+    assert.equal(status, 200);
+    assert.deepEqual(JSON.parse(text), { text: 'What do you do at FPL?' });
+    assert.equal(calls[0].form.get('file').name, file);
+  }
+});
+
+test('silence is not turned into the sentence Whisper makes up for it', async () => {
+  const { text } = await speak({ whisper: whisperHears(' Thank you.') });
+  assert.deepEqual(JSON.parse(text), { text: '' });
+});
+
+test('recordings are refused before Whisper is called when they are the wrong kind, too long or too many', async () => {
+  const whisper = whisperHears('Hi');
+  for (const [status, request] of [[415, { type: 'text/plain' }], [415, { type: '' }], [413, { bytes: 600_001 }], [411, { length: null }], [413, { bytes: 600_001, length: 10 }], [429, { underLimit: false }], [403, { origin: 'https://evil.example' }]]) {
+    const answer = await speak({ whisper, ...request });
+    assert.equal(answer.status, status, JSON.stringify(request));
+    assert.equal(answer.calls.length, 0);
+  }
+});
+
+test('when Whisper is busy or down, the visitor is told to type, without internals', async () => {
+  for (const [from, to] of [[429, 429], [500, 502], [401, 502]]) {
+    const { status, text } = await speak({ whisper: fails(from) });
+    assert.equal(status, to);
+    assert.match(text, /type instead/);
+    assert.doesNotMatch(text, /details that must not reach/);
   }
 });
 

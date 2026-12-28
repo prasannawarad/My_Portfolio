@@ -2,6 +2,8 @@
    left. Closed it is just the bar; the panel opens above it. */
 .dock { position: fixed; z-index: 40; inset: auto 0 max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; padding: 0 var(--gutter); pointer-events: none; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
 .dock.is-away { transform: translateY(calc(100% + 40px)); visibility: hidden; transition: transform 0.25s ease-in, visibility 0s 0.25s; }
+/* The page keeps room for the dock when it scrolls to what has focus. With the dock away, that only makes it jump. */
+html:has(.dock.is-away) { scroll-padding-bottom: 1rem; }
 .dock .dock__box { display: flex; flex-direction: column; width: min(490px, 100%); max-height: min(640px, calc(100dvh - var(--header) - 36px)); border-color: var(--gold); box-shadow: 0 0 0 1px #000, 0 14px 50px 10px rgba(0, 0, 0, 0.7); pointer-events: auto; }
 .dock.is-open .dock__box { width: min(680px, 100%); }
 .dock.is-big.is-open .dock__box { width: min(1100px, 100%); }
@@ -23,6 +25,18 @@
 .chat-field__send:hover { background: var(--bright); }
 .chat-field__send .icon { stroke-width: 2.6; }
 :is(.dock__bar, .hero-chat .chat-field):has(input:focus-visible) { box-shadow: inset 0 -2px 0 var(--gold); }
+
+/* Speaking: the level meter covers the box while the microphone is on. */
+.chat-field { position: relative; }
+.chat-field__mic { flex: none; display: grid; place-items: center; width: 44px; margin: 6px -4px 6px 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--gold); font-size: 1.15rem; }
+.chat-field__mic:hover { color: var(--bright); }
+.chat-field__mic.is-on { margin-right: 0; background: color-mix(in srgb, #ef5a52 22%, transparent); color: #ff8a83; box-shadow: inset 0 0 0 1px #ef5a52; }
+.chat-field__voice { display: none; flex: 1; min-width: 0; align-items: center; gap: 0.8ch; padding: 0 0.8rem 0 1.1rem; overflow: hidden; white-space: nowrap; font: 500 0.95rem/1 var(--mono); color: var(--string); }
+.chat-field__voice span { overflow: hidden; color: var(--gold); white-space: pre; }
+.chat-field.is-busy .chat-field__voice { display: flex; }
+.chat-field.is-busy input { position: absolute; opacity: 0; pointer-events: none; }
+.chat-field__send:disabled { opacity: 0.35; pointer-events: none; }
+.chat-field__note { position: absolute; inset: auto 8px calc(100% + 8px); z-index: 2; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-left: 3px solid #ef5a52; border-radius: 4px; background: var(--surface); color: #fff; font-size: 0.94rem; line-height: 1.4; }
 
 /* Panel */
 .chat-panel { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.4rem 1.5rem 1.6rem; scrollbar-color: var(--line) var(--code); }

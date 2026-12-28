@@ -110,7 +110,7 @@ const INTENTS = [
     pattern:
       /^(how (was|is) (this|the|your) (site|website|page|portfolio) (made|built)|how did you (make|build|create) (this|the|your) (site|website|page|portfolio)|(who|what) (made|built|designed) (this|the|your) (site|website|page|portfolio)|(how does|how do) (this|the) (site|website|chat|chatbot|ai) work)$/,
     reply: {
-      text: `${siteStory}\n\nThis chat answers common questions, like this one, from the page itself. Everything else goes to a small Cloudflare Worker that asks Gemini, with Groq as the backup.`,
+      text: `${siteStory}\n\nThis chat answers common questions, like this one, from the page itself. Everything else goes to a small Cloudflare Worker that asks Gemini, with Groq as the backup. If you speak instead of typing, Whisper turns it into text first.`,
       links: [LINKS.source],
     },
   },

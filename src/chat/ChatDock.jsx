@@ -75,7 +75,7 @@ function ChatDock() {
           <button type="button" className="dock__toggle" aria-expanded={open} aria-controls="chat-panel" onClick={() => setOpen(!open)}>
             <Icon name="chat" /> <span>Ask my AI</span>
           </button>
-          <ChatField ref={field} id="dock-field" placeholder={open ? 'Type your question' : typed} example={open ? '' : question} onEngage={() => setOpen(true)} />
+          <ChatField ref={field} id="dock-field" placeholder={open ? 'Type your question' : typed} example={open ? '' : question} onEngage={() => setOpen(true)} voice={open} />
         </div>
       </div>
     </div>

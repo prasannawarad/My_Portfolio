@@ -4,16 +4,37 @@
 // only fires if the worker or the network hangs in a way the worker can't see.
 const REQUEST_TIMEOUT_MS = 45_000;
 
-function chatUrl() {
+function workerUrl(path) {
   const base = import.meta.env.VITE_CHAT_API_URL;
   if (!base) throw new Error('Chat is not configured');
-  return `${base.replace(/\/$/, '')}/api/chat`;
+  return `${base.replace(/\/$/, '')}${path}`;
 }
 
 /** An error with the worker's own wording and HTTP status. */
 async function responseError(response) {
   const data = await response.json().catch(() => null);
   return Object.assign(new Error(data?.error ?? 'Something went wrong'), { status: response.status });
+}
+
+const VOICE_TIMEOUT_MS = 20_000;
+const VOICE_FAILED = 'I couldn’t turn that into text. Try again, or type instead.';
+
+/** Turns a recording into text. Throws an error whose message can be shown as it is. */
+export async function transcribe(recording, signal) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timeout = setTimeout(abort, VOICE_TIMEOUT_MS);
+  signal.addEventListener('abort', abort);
+  try {
+    const response = await fetch(workerUrl('/api/transcribe'), { method: 'POST', headers: { 'Content-Type': recording.type }, body: recording, signal: controller.signal });
+    if (!response.ok) throw await responseError(response);
+    return (await response.json()).text;
+  } catch (error) {
+    throw error.status ? error : new Error(VOICE_FAILED);
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener('abort', abort);
+  }
 }
 
 /** Pulls the text out of complete `data:` lines. The last line may be incomplete, so it is handed back. */
@@ -46,7 +67,7 @@ export async function* streamChat(messages, signal) {
   signal.addEventListener('abort', abort);
 
   try {
-    const response = await fetch(chatUrl(), {
+    const response = await fetch(workerUrl('/api/chat'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages }),

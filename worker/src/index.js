@@ -1,4 +1,5 @@
 import { SYSTEM_PROMPT } from './prompt.js';
+import { audioEnding, MAX_AUDIO_BYTES, transcribe } from './transcribe.js';
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 // Groq deprecated llama-3.3-70b-versatile from its catalog (confirmed via /v1/models —
@@ -349,6 +350,32 @@ function toUserTurn(questions) {
   return `Earlier questions, already answered. Use them as context only and do not answer them again:\n${earlier.map((text) => `- ${text}`).join('\n')}\n\nAnswer only this one: ${current}`;
 }
 
+/** Who the rate limits count this request against. */
+const visitorOf = (request) => visitorKey(request.headers.get('CF-Connecting-IP') ?? 'unknown');
+
+/** POST /api/transcribe: the body is the recording itself, and the reply is { text }. */
+async function answerRecording(request, env, origin) {
+  const ending = audioEnding(request.headers.get('Content-Type'));
+  if (!ending) return jsonError(origin, 415, 'That kind of recording isn’t supported');
+  const length = Number(request.headers.get('Content-Length'));
+  if (!(length > 0)) return jsonError(origin, 411, 'Invalid request');
+  if (length > MAX_AUDIO_BYTES) return jsonError(origin, 413, 'That recording is too long');
+  if (!env.GROQ_API_KEY) return jsonError(origin, 502, 'Voice is unavailable right now');
+
+  const { success } = await env.VOICE_LIMITER.limit({ key: visitorOf(request) });
+  if (!success) return jsonError(origin, 429, 'That’s a lot of recordings. Wait a minute, or type instead.');
+
+  const audio = await request.arrayBuffer();
+  if (!audio.byteLength || audio.byteLength > MAX_AUDIO_BYTES) return jsonError(origin, 413, 'That recording is too long');
+  const { text, status } = await transcribe(audio, ending, env.GROQ_API_KEY);
+  if (status === 429) return jsonError(origin, 429, 'I’ve run out of listening for now. Please type instead.');
+  if (status) return jsonError(origin, 502, 'I couldn’t turn that into text. Try again, or type instead.');
+  return new Response(JSON.stringify({ text: text.slice(0, MAX_CONTENT) }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(origin) },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const origin = allowedOrigin(request, env);
@@ -358,12 +385,13 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors(origin) });
     }
-    if (path !== '/api/chat') {
+    if (path !== '/api/chat' && path !== '/api/transcribe') {
       return new Response(null, { status: 404, headers: cors(origin) });
     }
     if (request.method !== 'POST') {
       return new Response(null, { status: 405, headers: cors(origin) });
     }
+    if (path === '/api/transcribe') return answerRecording(request, env, origin);
 
     const contentLength = Number(request.headers.get('Content-Length'));
     if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_CHARS) {
@@ -387,8 +415,7 @@ export default {
     }
 
     // 10 questions a minute per visitor, counted by Cloudflare (see wrangler.toml).
-    const visitor = visitorKey(request.headers.get('CF-Connecting-IP') ?? 'unknown');
-    const { success } = await env.RATE_LIMITER.limit({ key: visitor });
+    const { success } = await env.RATE_LIMITER.limit({ key: visitorOf(request) });
     if (!success) return jsonError(origin, 429, 'Too many requests. Please wait a moment.');
 
     const userText = toUserTurn(questions);

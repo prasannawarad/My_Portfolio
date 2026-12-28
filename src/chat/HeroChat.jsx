@@ -9,7 +9,7 @@ export const HERO_FIELD_ID = 'hero-field';
 
 /** The same chat, already open in the hero on wide screens. While it is in view the dock stays away. */
 function HeroChat() {
-  const { entries, open, setOpen, send, setHeroVisible } = useChatbot();
+  const { entries, open, setOpen, send, heroVisible, setHeroVisible } = useChatbot();
   const [dismissed, setDismissed] = useState(false);
   const box = useRef(null);
 
@@ -49,7 +49,7 @@ function HeroChat() {
           <li key={question}><button type="button" onClick={() => send(question)}>{question} <Icon name="arrow" /></button></li>
         ))}
       </ul>
-      <ChatField id={HERO_FIELD_ID} placeholder="Type your own question" />
+      <ChatField id={HERO_FIELD_ID} placeholder="Type your own question" voice={!open && heroVisible} />
     </section>
   );
 }
