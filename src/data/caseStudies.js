@@ -158,7 +158,7 @@ export const caseStudies = [
     stack: ['Next.js 15', 'TypeScript', 'Supabase pgvector', 'Gemini embeddings', 'Groq'],
     codeUrl: 'https://github.com/prasannawarad/RAGbase',
     liveUrl: 'https://ragbase.prasannawarad.com',
-    demoOffline: true,
+    liveNote: 'Everyone shares one library in the demo, so don’t upload anything private.',
     demo: 'rank-fusion',
     demoTitle: 'How two rankings become one',
     demoIntro:
